@@ -2,7 +2,7 @@ bl_info = {
     "name": "3D AI STUDIO",
     "author": "Yusuf KALDIR",
     "maintainer": "Yusuf KALDIR",
-    "version": (1, 33, 0),
+    "version": (1, 34, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > 3D AI",
     "description": "1.33.0 Update / Güncelleme:\n• Added twenty AI material creation, assignment, editing and management operations / Yirmi AI malzeme oluşturma, atama, düzenleme ve yönetim işlemi eklendi",
@@ -10,7 +10,7 @@ bl_info = {
 }
 
 ADDON_VERSION = ".".join(str(value) for value in bl_info["version"])
-LAST_UPDATE = "20.12.2026 16:05 TRT"
+LAST_UPDATE = "20.12.2026 16:36"
 
 import bpy
 import math
@@ -840,12 +840,6 @@ class AIStudioProperties(bpy.types.PropertyGroup):
         description="Expand or collapse the live editor for the active Mesh object",
         default=False
     )
-    show_version_history: bpy.props.BoolProperty(
-        name="Version History",
-        description="Show the development history of 3D AI STUDIO",
-        default=False
-    )
-
     # General modeling settings
     default_object_size: bpy.props.FloatProperty(
         name="Default Object Size",
@@ -2347,7 +2341,7 @@ class AIStudioPanel(bpy.types.Panel):
         box = layout.box()
         box.label(text="COMMAND INPUT", icon='CONSOLE')
         command_row = box.row()
-        command_row.scale_y = 1.5
+        command_row.scale_y = 3.0
         command_row.prop(settings, "command", text="")
         row = box.row(align=True)
         row.operator(
@@ -2397,22 +2391,6 @@ class AIStudioPanel(bpy.types.Panel):
         )
         if settings.show_help:
             draw_ai_help(box)
-
-        history_box = layout.box()
-        history_box.prop(
-            settings,
-            "show_version_history",
-            text=f"LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | {ADDON_VERSION} | {LAST_UPDATE}",
-            icon='TRIA_DOWN' if settings.show_version_history else 'TRIA_RIGHT',
-            emboss=False
-        )
-        if settings.show_version_history:
-            history_col = history_box.column(align=True)
-            history_col.label(text="TÜRKÇE")
-            history_col.label(text="• Gemini AI malzeme motoruna 20 yeni malzeme işlemi eklendi.")
-            history_col.separator()
-            history_col.label(text="ENGLISH")
-            history_col.label(text="• Added 20 material operations to the Gemini AI material engine.")
 
         credits = layout.box()
         credits.label(text="DEVELOPER INFORMATION", icon='INFO')
