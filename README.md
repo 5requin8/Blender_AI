@@ -59,7 +59,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 - **Blender:** 5.3
 - **Kapsam:** 40 yeni AI modelleme/UV/modifier işlemi ve 3 arayüz düzenlemesi
 - **Test yöntemi:** Gemini ile yorumlama, Execute AI Interpretation ve Blender arayüzünde görsel kontrol
-- **Rapor durumu:** 8 / 43 test kullanıcı tarafından başarılı olarak doğrulandı.
+- **Rapor durumu:** 9 / 43 test kullanıcı tarafından başarılı olarak doğrulandı.
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
@@ -71,7 +71,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | 6 | **Knife Cut** | Belirtilen düzlemle mesh kesme | Başarılı |
 | 7 | **Bisect Mesh** | Kesme düzlemiyle mesh bisect işlemi | Başarılı |
 | 8 | **Merge by Distance** | Belirtilen mesafe eşiğinde vertex birleştirme | Başarılı |
-| 9 | **Merge at Center** | Seçili vertexleri merkezde birleştirme | Bekliyor |
+| 9 | **Merge at Center** | Seçili vertexleri merkezde birleştirme | Başarılı |
 | 10 | **Dissolve Vertices** | Seçili vertexleri dissolve etme | Bekliyor |
 | 11 | **Dissolve Edges** | Seçili kenarları dissolve etme | Bekliyor |
 | 12 | **Dissolve Faces** | Seçili yüzleri dissolve etme | Bekliyor |
