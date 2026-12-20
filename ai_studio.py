@@ -2115,8 +2115,12 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                         elif candidates:
                             axis_index = 2 if selection_region in {"TOP", "BOTTOM"} else (0 if selection_region in {"LEFT", "RIGHT"} else 1)
                             sign = 1.0 if selection_region in {"TOP", "RIGHT", "BACK"} else -1.0
-                            extreme = max(sign * edge.calc_center_median()[axis_index] for edge in candidates)
-                            chosen = [edge for edge in candidates if abs(sign * edge.calc_center_median()[axis_index] - extreme) < 1e-5]
+                            # BMEdge does not provide calc_center_median(); calculate its midpoint from its two vertices.
+                            def edge_midpoint(edge):
+                                return (edge.verts[0].co + edge.verts[1].co) * 0.5
+
+                            extreme = max(sign * edge_midpoint(edge)[axis_index] for edge in candidates)
+                            chosen = [edge for edge in candidates if abs(sign * edge_midpoint(edge)[axis_index] - extreme) < 1e-5]
                         else:
                             chosen = []
                         for edge in chosen:
