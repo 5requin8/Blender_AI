@@ -19,7 +19,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | 3 | **Add Modifier** | Seçili nesneye desteklenen modifier türlerinden birini ekleme | Başarılı |
 | 4 | **Apply Modifier** | Adı belirtilen veya son eklenen modifier'ı uygulama | Başarılı |
 | 5 | **Remove Modifier** | Adı belirtilen veya son eklenen modifier'ı kaldırma | Başarılı |
-| 6 | **Set Modifier Property** | Desteklenen modifier ayarlarından birinin değerini değiştirme | Test bekliyor |
+| 6 | **Set Modifier Property** | Desteklenen modifier ayarlarından birinin değerini değiştirme | Başarılı |
 
 ### B. Görünürlük ve koleksiyon işlemleri
 
