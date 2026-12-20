@@ -5,7 +5,7 @@ bl_info = {
     "version": (1, 34, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > 3D AI",
-    "description": "1.33.0 Update / Güncelleme:\n• Added twenty AI material creation, assignment, editing and management operations / Yirmi AI malzeme oluşturma, atama, düzenleme ve yönetim işlemi eklendi",
+    "description": "1.34.0 Update / Güncelleme: AI mesh modeling, UV editing and five additional modifier types / AI mesh modelleme, UV düzenleme ve beş yeni modifier türü",
     "category": "3D View",
 }
 
@@ -805,7 +805,7 @@ class AIStudioProperties(bpy.types.PropertyGroup):
     interpretation: bpy.props.StringProperty(
         name="Gemini Interpretation",
         default="",
-        description="Structured JSON interpretation returned by Gemini; execute it with the dedicated safe execution button"
+        description="Structured JSON interpretation returned by Gemini and executed automatically"
     )
 
     history: bpy.props.StringProperty(
@@ -1188,7 +1188,7 @@ class AIStudioTestGeminiConnection(bpy.types.Operator):
 class AIStudioInterpretCommand(bpy.types.Operator):
     bl_idname = "ai_studio.interpret_command"
     bl_label = "Interpret with Gemini"
-    bl_description = "Interpret the Turkish natural-language command with Gemini without executing it"
+    bl_description = "Interpret the Turkish natural-language command with Gemini and execute it automatically"
 
     def execute(self, context):
         settings = context.scene.ai_studio_settings
@@ -1277,7 +1277,8 @@ Desteklenen action değerleri:
 - set_coat_roughness: üst kaplama pürüzlülüğünü ayarlama
 - set_ior: kırılma indisini ayarlama
 - set_viewport_display_color: viewport malzeme rengini ayarlama
-Malzeme işlemlerinde material_name alanını kullan. Yeni malzeme oluşturma için material_name yeni ad, duplicate_material için material_name kaynak ve new_name kopya adı, rename_material için material_name mevcut ad ve new_name yeni ad olmalıdır. assign_material için material_name belirtilmelidir. Malzeme rengi ve viewport rengi material_color alanında [R,G,B,A] biçiminde 0-1 aralığında dört sayı olmalıdır. metallic, roughness, emission_strength, subsurface_weight, transmission_weight, coat_weight, coat_roughness ve ior alanları sayısal olmalıdır. remove_material_slot için material_slot_index belirtilirse sıfır tabanlı yuvayı kaldırır, null ise son yuvayı kaldırır. set_* malzeme ayarlarında material_name belirtilmezse hedef nesnenin aktif malzemesi kullanılır. delete_material yalnızca belirtilen malzemeyi datablock'tan kaldırır. copy_material_to_selected_objects hedef nesnenin ilk malzemesini seçili Mesh nesnelerine ekler.
+Mesh modelleme komutlarında cuts, segments, amount, thickness ve depth parametrelerini ilgili işleme göre kullan. knife_cut ve bisect_mesh için plane_co ve plane_no üçer sayısal değer içermelidir. UV işlemlerinde uv_margin kullanılır. Seam ve Sharp işlemleri seçili kenarlara uygulanır; Edge Crease, Vertex Crease ve Bevel Weight için weight 0-1 aralığında olmalıdır. Modifier türleri arasında EDGE_SPLIT, WELD, WEIGHTED_NORMAL, CORRECTIVE_SMOOTH ve LAPLACIANSMOOTH desteklenir.
+ÖNEMLİ MESH KOMUTU KURALLARI: Kullanıcı desteklenen bir modelleme işlemi istiyorsa action alanına kesinlikle unknown yazma; uygun desteklenen action değerini seç. Örneğin 'uzat', 'dışarı çıkar', 'extrude' = extrude_mesh; 'içe doğru yüzey oluştur' = inset_faces; 'kenarları yuvarla' = bevel_geometry; 'böl/alt bölümlere ayır' = subdivide_mesh. Mesh komutlarında kullanıcıdan Vertex/Edge/Face seçmesini isteme. selection_mode alanında işlem için gereken türü belirle: VERT, EDGE, FACE veya ALL. selection_region alanında hedef bölgeyi belirt: TOP, BOTTOM, LEFT, RIGHT, FRONT, BACK, BOUNDARY veya ALL. 'üst yüzey' ifadesi FACE ve TOP olmalıdır. 'seçili' ifadesi varsa mevcut seçimi korumak için selection_region SELECTED kullan. Tüm nesneye uygulanan işlemlerde ALL kullan. Kullanıcı Object Mode'da olsa bile uygulama Edit Mode'a otomatik geçecektir. Yeni mesh action'ları: extrude_mesh, inset_faces, bevel_geometry, subdivide_mesh, loop_cut, knife_cut, bisect_mesh, merge_by_distance, merge_at_center, dissolve_vertices, dissolve_edges, dissolve_faces, fill_holes, grid_fill, bridge_edge_loops, poke_faces, triangulate_faces, recalculate_normals, flip_normals ve smooth_vertices ilgili Edit Mode modelleme işlemlerini uygular. UV action'ları smart_uv_project, cube_projection, cylinder_projection, sphere_projection, unwrap_uv, pack_uv_islands, average_islands_scale ve minimize_uv_stretch işlemleridir. Veri action'ları mark_seams, clear_seams, mark_sharp_edges, clear_sharp_edges, set_edge_crease, set_vertex_crease ve set_bevel_weight işlemleridir. Seçim gerektiren işlemlerde kullanıcı tarafından seçilmiş geometriyi kullan.\nMalzeme işlemlerinde material_name alanını kullan. Yeni malzeme oluşturma için material_name yeni ad, duplicate_material için material_name kaynak ve new_name kopya adı, rename_material için material_name mevcut ad ve new_name yeni ad olmalıdır. assign_material için material_name belirtilmelidir. Malzeme rengi ve viewport rengi material_color alanında [R,G,B,A] biçiminde 0-1 aralığında dört sayı olmalıdır. metallic, roughness, emission_strength, subsurface_weight, transmission_weight, coat_weight, coat_roughness ve ior alanları sayısal olmalıdır. remove_material_slot için material_slot_index belirtilirse sıfır tabanlı yuvayı kaldırır, null ise son yuvayı kaldırır. set_* malzeme ayarlarında material_name belirtilmezse hedef nesnenin aktif malzemesi kullanılır. delete_material yalnızca belirtilen malzemeyi datablock'tan kaldırır. copy_material_to_selected_objects hedef nesnenin ilk malzemesini seçili Mesh nesnelerine ekler.
 set_parent için parent_object alanına üst nesnenin tam adını yaz. clear_parent için hedef nesne yeterlidir.
 add_modifier için modifier_type alanını desteklenen türlerden seç: BEVEL, SUBSURF, SOLIDIFY, ARRAY, MIRROR, BOOLEAN, DECIMATE, REMESH, WIREFRAME.
 apply_modifier ve remove_modifier için modifier_name belirtilebilir; belirtilmezse son modifier kullanılır.
@@ -1293,7 +1294,7 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
 
 Çıktı TAM OLARAK şu JSON alanlarını içermeli:
 {
-  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|join|separate|shade_smooth|apply_transform|reset_transform|set_origin|mirror|set_dimensions|move_to_collection|create_collection|set_parent|clear_parent|add_modifier|apply_modifier|remove_modifier|set_modifier_property|set_viewport_visibility|set_render_visibility|rename_collection|delete_collection|create_material|assign_material|remove_material_slot|rename_material|set_base_color|set_metallic|set_roughness|set_emission_color|set_emission_strength|list_materials|duplicate_material|delete_material|copy_material_to_selected_objects|set_subsurface_weight|set_subsurface_radius|set_transmission_weight|set_coat_weight|set_coat_roughness|set_ior|set_viewport_display_color|unknown",
+  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|join|separate|shade_smooth|apply_transform|reset_transform|set_origin|mirror|set_dimensions|move_to_collection|create_collection|set_parent|clear_parent|add_modifier|apply_modifier|remove_modifier|set_modifier_property|set_viewport_visibility|set_render_visibility|rename_collection|delete_collection|create_material|assign_material|remove_material_slot|rename_material|set_base_color|set_metallic|set_roughness|set_emission_color|set_emission_strength|list_materials|duplicate_material|delete_material|copy_material_to_selected_objects|set_subsurface_weight|set_subsurface_radius|set_transmission_weight|set_coat_weight|set_coat_roughness|set_ior|set_viewport_display_color|extrude_mesh|inset_faces|bevel_geometry|subdivide_mesh|loop_cut|knife_cut|bisect_mesh|merge_by_distance|merge_at_center|dissolve_vertices|dissolve_edges|dissolve_faces|fill_holes|grid_fill|bridge_edge_loops|poke_faces|triangulate_faces|recalculate_normals|flip_normals|smooth_vertices|smart_uv_project|cube_projection|cylinder_projection|sphere_projection|unwrap_uv|pack_uv_islands|average_islands_scale|minimize_uv_stretch|mark_seams|clear_seams|mark_sharp_edges|clear_sharp_edges|set_edge_crease|set_vertex_crease|set_bevel_weight|unknown",
   "target": "ACTIVE_OBJECT|NAMED_OBJECT|NONE",
   "target_object": "... veya null",
   "object_type": "CUBE|SPHERE|CYLINDER|CONE|TORUS|TRIANGLE|MONKEY veya null",
@@ -1307,10 +1308,13 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
   "origin_type": "ORIGIN_GEOMETRY|ORIGIN_CURSOR|ORIGIN_CENTER_OF_MASS|ORIGIN_CENTER_OF_VOLUME",
   "collection_name": "Koleksiyon adı veya null",
   "parent_object": "Parent nesne adı veya null",
-  "modifier_type": "BEVEL|SUBSURF|SOLIDIFY|ARRAY|MIRROR|BOOLEAN|DECIMATE|REMESH|WIREFRAME veya null",
+  "modifier_type": "BEVEL|SUBSURF|SOLIDIFY|ARRAY|MIRROR|BOOLEAN|DECIMATE|REMESH|WIREFRAME|EDGE_SPLIT|WELD|WEIGHTED_NORMAL|CORRECTIVE_SMOOTH|LAPLACIANSMOOTH veya null",
   "modifier_name": "Modifier adı veya null",
   "modifier_property": "Modifier ayar özelliği veya null",
   "modifier_value": "Sayı, metin veya boolean değer veya null",
+  "selection_mode": "VERT|EDGE|FACE|ALL", "selection_region": "TOP|BOTTOM|LEFT|RIGHT|FRONT|BACK|BOUNDARY|ALL|SELECTED",\n  "cuts": 1, "segments": 1, "amount": 0.1, "thickness": 0.1, "depth": 0.0,
+  "plane_co": [0.0, 0.0, 0.0], "plane_no": [0.0, 0.0, 1.0], "fill": false,
+  "clear_inner": false, "clear_outer": false, "use_verts": false, "uv_margin": 0.02, "weight": 0.0,
   "material_name": "Malzeme adı veya null",
   "material_color": [0.8, 0.8, 0.8, 1.0],
   "metallic": 0.0,
@@ -1367,18 +1371,40 @@ Kullanıcı komutu:
             if not required.issubset(data.keys()):
                 raise ValueError("Gemini JSON alanları eksik.")
 
-            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "join", "separate", "shade_smooth", "apply_transform", "reset_transform", "set_origin", "mirror", "set_dimensions", "move_to_collection", "create_collection", "set_parent", "clear_parent", "add_modifier", "apply_modifier", "remove_modifier", "set_modifier_property", "set_viewport_visibility", "set_render_visibility", "rename_collection", "delete_collection", "create_material", "assign_material", "remove_material_slot", "rename_material", "set_base_color", "set_metallic", "set_roughness", "set_emission_color", "set_emission_strength", "list_materials", "duplicate_material", "delete_material", "copy_material_to_selected_objects", "set_subsurface_weight", "set_subsurface_radius", "set_transmission_weight", "set_coat_weight", "set_coat_roughness", "set_ior", "set_viewport_display_color", "unknown"}
+            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "join", "separate", "shade_smooth", "apply_transform", "reset_transform", "set_origin", "mirror", "set_dimensions", "move_to_collection", "create_collection", "set_parent", "clear_parent", "add_modifier", "apply_modifier", "remove_modifier", "set_modifier_property", "set_viewport_visibility", "set_render_visibility", "rename_collection", "delete_collection", "create_material", "assign_material", "remove_material_slot", "rename_material", "set_base_color", "set_metallic", "set_roughness", "set_emission_color", "set_emission_strength", "list_materials", "duplicate_material", "delete_material", "copy_material_to_selected_objects", "set_subsurface_weight", "set_subsurface_radius", "set_transmission_weight", "set_coat_weight", "set_coat_roughness", "set_ior", "set_viewport_display_color", "extrude_mesh", "inset_faces", "bevel_geometry", "subdivide_mesh", "loop_cut", "knife_cut", "bisect_mesh", "merge_by_distance", "merge_at_center", "dissolve_vertices", "dissolve_edges", "dissolve_faces", "fill_holes", "grid_fill", "bridge_edge_loops", "poke_faces", "triangulate_faces", "recalculate_normals", "flip_normals", "smooth_vertices", "smart_uv_project", "cube_projection", "cylinder_projection", "sphere_projection", "unwrap_uv", "pack_uv_islands", "average_islands_scale", "minimize_uv_stretch", "mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_vertex_crease", "set_bevel_weight", "unknown"}
             if data["action"] not in allowed_actions:
                 raise ValueError("Geçersiz action değeri: " + str(data["action"]))
+            # Gemini bazen desteklenen mesh fiillerini unknown olarak döndürebilir.
+            # Kullanıcı komutundaki açık anahtar sözcüklerle güvenli eşleme yap.
+            if data["action"] == "unknown":
+                command_lower = command.casefold()
+                fallback_map = (
+                    (("extrude_mesh", ("extrude", "uzat", "dışarı çıkar", "disari cikar")), "extrude_mesh"),
+                    (("inset_faces", ("inset", "içe al", "ice al", "içeri doğru yüzey")), "inset_faces"),
+                    (("bevel_geometry", ("bevel", "pah", "yuvarla", "köşeleri yumuşat")), "bevel_geometry"),
+                    (("subdivide_mesh", ("subdivide", "böl", "bol", "alt bölümlere")), "subdivide_mesh"),
+                    (("loop_cut", ("loop cut", "döngü kes", "dongu kes")), "loop_cut"),
+                    (("bisect_mesh", ("bisect", "kesit al", "düzlemle kes", "duzlemle kes")), "bisect_mesh"),
+                    (("merge_by_distance", ("merge by distance", "mesafeye göre birleştir", "mesafeye gore birlestir")), "merge_by_distance"),
+                    (("recalculate_normals", ("normalleri yeniden hesapla", "recalculate normals")), "recalculate_normals"),
+                    (("flip_normals", ("normalleri ters çevir", "normalleri ters cevir", "flip normals")), "flip_normals"),
+                )
+                for _needles, _mapped_action in fallback_map:
+                    if any(needle in command_lower for needle in _needles[1]):
+                        data["action"] = _mapped_action
+                        break
             if not isinstance(data["confidence"], (int, float)):
                 raise ValueError("confidence sayısal olmalı.")
             if not isinstance(data["explanation_tr"], str):
                 raise ValueError("explanation_tr metin olmalı.")
 
             settings.interpretation = json.dumps(data, ensure_ascii=False, indent=2)
-            settings.result = "Gemini komutu yorumladı; henüz Blender'da çalıştırılmadı."
-            self.report({'INFO'}, "Gemini command interpretation successful | Model: " + selected_model)
-            print("3D AI STUDIO: Gemini interpretation successful")
+            print("3D AI STUDIO: Gemini interpretation successful; executing command")
+            execution_result = bpy.ops.ai_studio.execute_interpretation()
+            if 'CANCELLED' in execution_result:
+                self.report({'ERROR'}, settings.result[:220] or "AI komutu çalıştırılamadı.")
+                return {'CANCELLED'}
+            self.report({'INFO'}, "AI komutu Gemini ile yorumlandı ve çalıştırıldı | Model: " + selected_model)
             return {'FINISHED'}
 
         except json.JSONDecodeError as error:
@@ -1784,7 +1810,7 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
             elif action == "add_modifier":
                 obj = resolve_target()
                 modifier_type = str(data.get("modifier_type") or "").upper()
-                allowed_modifiers = {"BEVEL", "SUBSURF", "SOLIDIFY", "ARRAY", "MIRROR", "BOOLEAN", "DECIMATE", "REMESH", "WIREFRAME"}
+                allowed_modifiers = {"BEVEL", "SUBSURF", "SOLIDIFY", "ARRAY", "MIRROR", "BOOLEAN", "DECIMATE", "REMESH", "WIREFRAME", "EDGE_SPLIT", "WELD", "WEIGHTED_NORMAL", "CORRECTIVE_SMOOTH", "LAPLACIANSMOOTH"}
                 if modifier_type not in allowed_modifiers:
                     raise ValueError("Desteklenmeyen modifier türü.")
                 modifier = obj.modifiers.new(name=modifier_type.title(), type=modifier_type)
@@ -2030,6 +2056,255 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                     copied += 1
                 result = source_material.name + " malzemesi " + str(copied) + " seçili Mesh nesnesine kopyalandı."
 
+
+            elif action in {"extrude_mesh", "inset_faces", "bevel_geometry", "subdivide_mesh", "loop_cut", "knife_cut", "bisect_mesh", "merge_by_distance", "merge_at_center", "dissolve_vertices", "dissolve_edges", "dissolve_faces", "fill_holes", "grid_fill", "bridge_edge_loops", "poke_faces", "triangulate_faces", "recalculate_normals", "flip_normals", "smooth_vertices", "smart_uv_project", "cube_projection", "cylinder_projection", "sphere_projection", "unwrap_uv", "pack_uv_islands", "average_islands_scale", "minimize_uv_stretch", "mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_vertex_crease", "set_bevel_weight"}:
+                obj = resolve_target()
+                if obj.mode != 'OBJECT':
+                    bpy.ops.object.mode_set(mode='OBJECT')
+                bpy.ops.object.select_all(action='DESELECT')
+                obj.select_set(True)
+                context.view_layer.objects.active = obj
+                bpy.ops.object.mode_set(mode='EDIT')
+                import bmesh
+                bm = bmesh.from_edit_mesh(obj.data)
+                # AI otomatik geometri türünü ve hedef bölgeyi belirler.
+                # Önce önceki seçimleri temizle; yalnızca açıkça SELECTED istendiyse koru.
+                selection_mode = str(data.get("selection_mode", "")).upper()
+                selection_region = str(data.get("selection_region", "ALL")).upper()
+                face_actions = {"extrude_mesh", "inset_faces", "poke_faces", "dissolve_faces", "grid_fill", "triangulate_faces"}
+                edge_actions = {"loop_cut", "bridge_edge_loops", "mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_bevel_weight"}
+                vertex_actions = {"smooth_vertices", "set_vertex_crease"}
+                if not selection_mode:
+                    selection_mode = "FACE" if action in face_actions else ("EDGE" if action in edge_actions else ("VERT" if action in vertex_actions else "ALL"))
+                if selection_mode not in {"VERT", "EDGE", "FACE", "ALL"}:
+                    raise ValueError("AI selection_mode değeri geçersiz.")
+                if selection_region not in {"TOP", "BOTTOM", "LEFT", "RIGHT", "FRONT", "BACK", "BOUNDARY", "ALL", "SELECTED"}:
+                    selection_region = "ALL"
+                if selection_region != "SELECTED":
+                    for vert in bm.verts:
+                        vert.select_set(False)
+                    for edge in bm.edges:
+                        edge.select_set(False)
+                    for face in bm.faces:
+                        face.select_set(False)
+                    if selection_region == "ALL":
+                        if selection_mode == "VERT":
+                            for vert in bm.verts: vert.select_set(True)
+                        elif selection_mode == "EDGE":
+                            for edge in bm.edges: edge.select_set(True)
+                        elif selection_mode == "FACE":
+                            for face in bm.faces: face.select_set(True)
+                        else:
+                            for face in bm.faces: face.select_set(True)
+                    elif selection_mode == "FACE":
+                        candidates = list(bm.faces)
+                        if candidates:
+                            if selection_region == "BOUNDARY":
+                                chosen = [face for face in candidates if any(edge.is_boundary for edge in face.edges)]
+                            else:
+                                axis_index = 2 if selection_region in {"TOP", "BOTTOM"} else (0 if selection_region in {"LEFT", "RIGHT"} else 1)
+                                sign = 1.0 if selection_region in {"TOP", "RIGHT", "BACK"} else -1.0
+                                extreme = max(sign * face.calc_center_median()[axis_index] for face in candidates)
+                                chosen = [face for face in candidates if abs(sign * face.calc_center_median()[axis_index] - extreme) < 1e-5 and sign * face.normal[axis_index] > 0.5]
+                            for face in chosen:
+                                face.select_set(True)
+                    elif selection_mode == "EDGE":
+                        candidates = list(bm.edges)
+                        if selection_region == "BOUNDARY":
+                            chosen = [edge for edge in candidates if edge.is_boundary]
+                        elif candidates:
+                            axis_index = 2 if selection_region in {"TOP", "BOTTOM"} else (0 if selection_region in {"LEFT", "RIGHT"} else 1)
+                            sign = 1.0 if selection_region in {"TOP", "RIGHT", "BACK"} else -1.0
+                            # BMEdge does not provide calc_center_median(); calculate its midpoint from its two vertices.
+                            def edge_midpoint(edge):
+                                return (edge.verts[0].co + edge.verts[1].co) * 0.5
+
+                            extreme = max(sign * edge_midpoint(edge)[axis_index] for edge in candidates)
+                            chosen = [edge for edge in candidates if abs(sign * edge_midpoint(edge)[axis_index] - extreme) < 1e-5]
+                        else:
+                            chosen = []
+                        for edge in chosen:
+                            edge.select_set(True)
+                    elif selection_mode == "VERT":
+                        candidates = list(bm.verts)
+                        if selection_region == "BOUNDARY":
+                            chosen = [vert for vert in candidates if any(edge.is_boundary for edge in vert.link_edges)]
+                        elif candidates:
+                            axis_index = 2 if selection_region in {"TOP", "BOTTOM"} else (0 if selection_region in {"LEFT", "RIGHT"} else 1)
+                            sign = 1.0 if selection_region in {"TOP", "RIGHT", "BACK"} else -1.0
+                            extreme = max(sign * vert.co[axis_index] for vert in candidates)
+                            chosen = [vert for vert in candidates if abs(sign * vert.co[axis_index] - extreme) < 1e-5]
+                        else:
+                            chosen = []
+                        for vert in chosen:
+                            vert.select_set(True)
+                # LOOP CUT için özel otomatik kenar belirleme:
+                # Yatay kesim döngüsü oluşturmak için Z yönüne en yakın,
+                # iki quad yüze bağlı manifold kenarı referans al.
+                if action == "loop_cut":
+                    for vert in bm.verts:
+                        vert.select_set(False)
+                    for edge in bm.edges:
+                        edge.select_set(False)
+                    for face in bm.faces:
+                        face.select_set(False)
+                    bm.verts.ensure_lookup_table()
+                    bm.edges.ensure_lookup_table()
+                    bm.faces.ensure_lookup_table()
+                    bm.edges.index_update()
+                    loop_candidates = []
+                    for edge in bm.edges:
+                        if len(edge.link_faces) != 2:
+                            continue
+                        if not all(len(face.verts) == 4 for face in edge.link_faces):
+                            continue
+                        direction = edge.verts[1].co - edge.verts[0].co
+                        edge_length = direction.length
+                        if edge_length <= 1e-8:
+                            continue
+                        vertical_alignment = abs(direction.normalized().z)
+                        if vertical_alignment >= 0.70:
+                            loop_candidates.append((vertical_alignment, edge_length, edge))
+                    if not loop_candidates:
+                        raise ValueError("Yatay Loop Cut için iki quad yüze bağlı, Z yönünde uzanan uygun kenar otomatik bulunamadı. İşlem güvenlik için durduruldu.")
+                    loop_candidates.sort(key=lambda item: (-item[0], item[1], item[2].index))
+                    loop_candidates[0][2].select_set(True)
+                    selection_mode = "EDGE"
+                    selection_region = "SELECTED"
+                if selection_mode == "VERT":
+                    bpy.ops.mesh.select_mode(type='VERT')
+                elif selection_mode == "EDGE":
+                    bpy.ops.mesh.select_mode(type='EDGE')
+                elif selection_mode == "FACE":
+                    bpy.ops.mesh.select_mode(type='FACE')
+                else:
+                    bpy.ops.mesh.select_mode(type='FACE')
+                bmesh.update_edit_mesh(obj.data)
+                bm = bmesh.from_edit_mesh(obj.data)
+                selected_count = sum(1 for seq in (bm.verts, bm.edges, bm.faces) for element in seq if element.select)
+                if selected_count == 0 and action not in {"recalculate_normals", "flip_normals", "subdivide_mesh", "merge_by_distance", "triangulate_faces"}:
+                    raise ValueError("AI hedef geometriyi otomatik seçemedi; işlem güvenlik için durduruldu.")
+                cuts = data.get("cuts", 1)
+                segments = data.get("segments", 1)
+                amount = data.get("amount", 0.1)
+                thickness = data.get("thickness", amount)
+                for key, value, minimum, maximum in (("cuts", cuts, 1, 100), ("segments", segments, 1, 64)):
+                    if not isinstance(value, int) or value < minimum or value > maximum:
+                        raise ValueError(key + " geçerli tam sayı aralığında olmalıdır.")
+                for key, value in (("amount", amount), ("thickness", thickness)):
+                    if not isinstance(value, (int, float)) or not math.isfinite(float(value)) or value < 0:
+                        raise ValueError(key + " sıfır veya pozitif sayı olmalıdır.")
+                plane_co = data.get("plane_co", [0.0, 0.0, 0.0])
+                plane_no = data.get("plane_no", [0.0, 0.0, 1.0])
+                if not isinstance(plane_co, (list, tuple)) or len(plane_co) != 3 or not all(isinstance(v, (int, float)) and math.isfinite(float(v)) for v in plane_co):
+                    raise ValueError("plane_co üç sayısal koordinat içermelidir.")
+                if not isinstance(plane_no, (list, tuple)) or len(plane_no) != 3 or not all(isinstance(v, (int, float)) and math.isfinite(float(v)) for v in plane_no):
+                    raise ValueError("plane_no üç sayısal değer içermelidir.")
+                plane_co = tuple(float(v) for v in plane_co)
+                plane_no = tuple(float(v) for v in plane_no)
+                if sum(v*v for v in plane_no) < 1e-12:
+                    raise ValueError("plane_no sıfır vektör olamaz.")
+                if action == "extrude_mesh":
+                    bpy.ops.mesh.extrude_region_move(TRANSFORM_OT_translate={"value": (0.0, 0.0, float(amount))})
+                elif action == "inset_faces":
+                    bpy.ops.mesh.inset(thickness=float(thickness), depth=float(data.get("depth", 0.0)))
+                elif action == "bevel_geometry":
+                    bpy.ops.mesh.bevel(offset=float(amount), segments=segments, affect='EDGES')
+                elif action == "subdivide_mesh":
+                    bpy.ops.mesh.subdivide(number_cuts=cuts)
+                elif action == "loop_cut":
+                    bm = bmesh.from_edit_mesh(obj.data)
+                    edge = next((e for e in bm.edges if e.select), None)
+                    if edge is None:
+                        edge = next(iter(bm.edges), None)
+                    if edge is None:
+                        raise ValueError("Loop Cut için kenar bulunamadı.")
+                    bpy.ops.mesh.loopcut_slide(MESH_OT_loopcut={"number_cuts": cuts, "edge_index": edge.index, "object_index": 0}, TRANSFORM_OT_edge_slide={"value": 0.0})
+                elif action in {"knife_cut", "bisect_mesh"}:
+                    bpy.ops.mesh.bisect(plane_co=plane_co, plane_no=plane_no, use_fill=bool(data.get("fill", False)), clear_inner=bool(data.get("clear_inner", False)), clear_outer=bool(data.get("clear_outer", False)))
+                elif action == "merge_by_distance":
+                    bpy.ops.mesh.remove_doubles(threshold=float(amount))
+                elif action == "merge_at_center":
+                    bpy.ops.mesh.merge(type='CENTER')
+                elif action == "dissolve_vertices":
+                    bpy.ops.mesh.dissolve_verts()
+                elif action == "dissolve_edges":
+                    bpy.ops.mesh.dissolve_edges(use_verts=bool(data.get("use_verts", False)))
+                elif action == "dissolve_faces":
+                    bpy.ops.mesh.dissolve_faces()
+                elif action == "fill_holes":
+                    bpy.ops.mesh.select_all(action='DESELECT')
+                    bm = bmesh.from_edit_mesh(obj.data)
+                    for edge in bm.edges:
+                        if edge.is_boundary:
+                            edge.select_set(True)
+                    bmesh.update_edit_mesh(obj.data)
+                    bpy.ops.mesh.fill_holes(sides=0)
+                elif action == "grid_fill":
+                    bpy.ops.mesh.fill_grid(span=cuts, offset=0)
+                elif action == "bridge_edge_loops":
+                    bpy.ops.mesh.bridge_edge_loops()
+                elif action == "poke_faces":
+                    bpy.ops.mesh.poke(offset=float(amount), use_relative_offset=True)
+                elif action == "triangulate_faces":
+                    bpy.ops.mesh.quads_convert_to_tris(quad_method='BEAUTY', ngon_method='BEAUTY')
+                elif action == "recalculate_normals":
+                    bpy.ops.mesh.normals_make_consistent(inside=False)
+                elif action == "flip_normals":
+                    bpy.ops.mesh.flip_normals()
+                elif action == "smooth_vertices":
+                    bpy.ops.mesh.vertices_smooth(factor=min(1.0, float(amount)), repeat=cuts)
+                elif action == "smart_uv_project":
+                    bpy.ops.uv.smart_project(island_margin=float(data.get("uv_margin", 0.02)))
+                elif action == "cube_projection":
+                    bpy.ops.uv.cube_project()
+                elif action == "cylinder_projection":
+                    bpy.ops.uv.cylinder_project()
+                elif action == "sphere_projection":
+                    bpy.ops.uv.sphere_project()
+                elif action == "unwrap_uv":
+                    bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=float(data.get("uv_margin", 0.001)))
+                elif action == "pack_uv_islands":
+                    bpy.ops.uv.pack_islands(margin=float(data.get("uv_margin", 0.001)))
+                elif action == "average_islands_scale":
+                    bpy.ops.uv.average_islands_scale()
+                elif action == "minimize_uv_stretch":
+                    bpy.ops.uv.minimize_stretch(iterations=20)
+                elif action in {"mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_vertex_crease", "set_bevel_weight"}:
+                    bm = bmesh.from_edit_mesh(obj.data)
+                    weight = data.get("weight", 0.0)
+                    if not isinstance(weight, (int, float)) or not math.isfinite(float(weight)) or not 0.0 <= float(weight) <= 1.0:
+                        raise ValueError("weight 0 ile 1 arasında olmalıdır.")
+                    if action in {"mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_bevel_weight"}:
+                        selected = [e for e in bm.edges if e.select]
+                        if not selected:
+                            raise ValueError("İşlem için en az bir kenar seçmelisiniz.")
+                        if action in {"mark_seams", "clear_seams"}:
+                            for edge in selected:
+                                edge.seam = (action == "mark_seams")
+                        elif action in {"mark_sharp_edges", "clear_sharp_edges"}:
+                            for edge in selected:
+                                edge.smooth = (action == "clear_sharp_edges")
+                        else:
+                            layer_name = "crease_edge" if action == "set_edge_crease" else "bevel_weight_edge"
+                            layer = bm.edges.layers.float.get(layer_name)
+                            if layer is None:
+                                layer = bm.edges.layers.float.new(layer_name)
+                            for edge in selected:
+                                edge[layer] = float(weight)
+                    else:
+                        selected = [v for v in bm.verts if v.select]
+                        if not selected:
+                            raise ValueError("Vertex Crease için en az bir vertex seçmelisiniz.")
+                        layer = bm.verts.layers.float.get("crease_vert")
+                        if layer is None:
+                            layer = bm.verts.layers.float.new("crease_vert")
+                        for vert in selected:
+                            vert[layer] = float(weight)
+                    bmesh.update_edit_mesh(obj.data)
+                bpy.ops.object.mode_set(mode='OBJECT')
+                result = obj.name + " nesnesinde " + action.replace("_", " ") + " işlemi uygulandı."
+
             else:
                 raise ValueError("Desteklenmeyen veya belirsiz AI komutu: " + action)
 
@@ -2039,6 +2314,12 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
             return {'FINISHED'}
 
         except Exception as error:
+            try:
+                active_obj = context.view_layer.objects.active
+                if active_obj is not None and active_obj.mode == 'EDIT':
+                    bpy.ops.object.mode_set(mode='OBJECT')
+            except Exception:
+                pass
             settings.result = "Hata: " + str(error)
             self.report({'ERROR'}, settings.result[:220])
             return {'CANCELLED'}
@@ -2346,19 +2627,7 @@ class AIStudioPanel(bpy.types.Panel):
         row = box.row(align=True)
         row.operator(
             "ai_studio.interpret_command",
-            text="Interpret with Gemini",
-            icon='WORLD'
-        )
-        execute_interpretation_row = row.row(align=True)
-        execute_interpretation_row.enabled = bool(settings.interpretation)
-        execute_interpretation_row.operator(
-            "ai_studio.execute_interpretation",
-            text="Execute AI Interpretation",
-            icon='PLAY'
-        )
-        row.operator(
-            "ai_studio.execute",
-            text="Execute Command",
+            text="Interpret & Execute",
             icon='PLAY'
         )
 
