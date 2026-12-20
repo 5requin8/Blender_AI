@@ -1452,6 +1452,11 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
 
             elif action in {"duplicate", "duplicate_move"}:
                 obj = resolve_target()
+                offset = None
+                if action == "duplicate_move":
+                    offset = get_vector("offset")
+                    if all(offset[axis] is None for axis in "xyz"):
+                        raise ValueError("Kopyayı taşımak için offset alanında en az bir eksen değeri gerekli.")
                 new_obj = obj.copy()
                 if obj.data is not None:
                     new_obj.data = obj.data.copy()
@@ -1462,9 +1467,6 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                     context.scene.collection.objects.link(new_obj)
                 new_obj.name = obj.name + "_Copy"
                 if action == "duplicate_move":
-                    offset = get_vector("offset")
-                    if all(offset[axis] is None for axis in "xyz"):
-                        raise ValueError("Kopyayı taşımak için offset alanında en az bir eksen değeri gerekli.")
                     new_obj.location = tuple(
                         float(obj.location[i]) + (offset[axis] if offset[axis] is not None else 0.0)
                         for i, axis in enumerate("xyz")
