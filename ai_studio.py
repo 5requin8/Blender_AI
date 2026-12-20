@@ -2,10 +2,10 @@ bl_info = {
     "name": "3D AI STUDIO",
     "author": "Yusuf KALDIR",
     "maintainer": "Yusuf KALDIR",
-    "version": (1, 30, 0),
+    "version": (1, 29, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > 3D AI",
-    "description": "1.30.0 Update / Güncelleme:\n• Added new object and scene operations to the Gemini AI command engine / Gemini AI komut motoruna yeni nesne ve sahne işlemleri eklendi",
+    "description": "1.29.0 Update / Güncelleme:\n• Added controlled execution of Gemini-interpreted Blender commands / Gemini yorumlu Blender komutlarının kontrollü çalıştırılması eklendi",
     "category": "3D View",
 }
 
@@ -1225,33 +1225,20 @@ Desteklenen action değerleri:
 - move: nesneyi belirli konuma taşıma
 - resize: nesnenin boyutlarını X Y Z olarak ayarlama
 - rename: nesnenin adını değiştirme
-- delete: hedef nesneyi silme
-- duplicate: hedef nesneyi kopyalama
-- duplicate_move: hedef nesneyi kopyalayıp belirtilen konum farkıyla taşıma
-- rotate: hedef nesneyi derece cinsinden döndürme
-- hide: hedef nesneyi görünümde gizleme
-- unhide: hedef nesneyi görünür yapma
-- focus: görünümü hedef nesneye odaklama
-- info: hedef nesnenin türünü ve temel bilgilerini gösterme
-- count: sahnedeki nesne sayılarını raporlama
-- list: sahnedeki nesne adlarını listeleme
 - unknown: desteklenmeyen veya belirsiz komut
 
 create için object_type şu değerlerden biri olmalı: CUBE, SPHERE, CYLINDER, CONE, TORUS, TRIANGLE, MONKEY.
-Nesne gerektiren action'larda target_object mümkünse nesne adı olmalı. Kullanıcı 'seçili nesne' diyorsa target_object değerini null bırak ve target='ACTIVE_OBJECT' kullan.
-location, dimensions, rotation ve offset alanlarında sayısal değerler sayı olmalı; belirtilmeyen değerler null olmalı.
-rotate için rotation değerleri derece cinsindendir. duplicate_move için offset kopyanın mevcut konumuna eklenecek farktır.
+Diğer action'larda target_object mümkünse nesne adı olmalı. Kullanıcı 'seçili nesne' diyorsa target_object değerini null bırak ve target='ACTIVE_OBJECT' kullan.
+Sayısal değerler sayı olmalı; belirtilmeyen değerler null olmalı.
 
 Çıktı TAM OLARAK şu JSON alanlarını içermeli:
 {
-  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|unknown",
+  "action": "create|select|move|resize|rename|unknown",
   "target": "ACTIVE_OBJECT|NAMED_OBJECT|NONE",
   "target_object": "... veya null",
   "object_type": "CUBE|SPHERE|CYLINDER|CONE|TORUS|TRIANGLE|MONKEY veya null",
   "location": {"x": number_or_null, "y": number_or_null, "z": number_or_null},
   "dimensions": {"x": number_or_null, "y": number_or_null, "z": number_or_null},
-  "rotation": {"x": number_or_null, "y": number_or_null, "z": number_or_null},
-  "offset": {"x": number_or_null, "y": number_or_null, "z": number_or_null},
   "new_name": "... veya null",
   "confidence": number,
   "explanation_tr": "kısa Türkçe açıklama"
@@ -1292,7 +1279,7 @@ Kullanıcı komutu:
             if not required.issubset(data.keys()):
                 raise ValueError("Gemini JSON alanları eksik.")
 
-            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "unknown"}
+            allowed_actions = {"create", "select", "move", "resize", "rename", "unknown"}
             if data["action"] not in allowed_actions:
                 raise ValueError("Geçersiz action değeri: " + str(data["action"]))
             if not isinstance(data["confidence"], (int, float)):
@@ -1443,108 +1430,6 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                     raise ValueError("Yeni nesne adı belirtilmemiş.")
                 obj.name = new_name.strip()[:63]
                 result = "Nesnenin adı " + obj.name + " olarak değiştirildi."
-
-            elif action == "delete":
-                obj = resolve_target()
-                object_name = obj.name
-                bpy.data.objects.remove(obj, do_unlink=True)
-                result = object_name + " silindi."
-
-            elif action in {"duplicate", "duplicate_move"}:
-                obj = resolve_target()
-                new_obj = obj.copy()
-                if obj.data is not None:
-                    new_obj.data = obj.data.copy()
-                linked_collections = list(obj.users_collection)
-                for collection in linked_collections:
-                    collection.objects.link(new_obj)
-                if not linked_collections:
-                    context.scene.collection.objects.link(new_obj)
-                new_obj.name = obj.name + "_Copy"
-                if action == "duplicate_move":
-                    offset = get_vector("offset")
-                    if all(offset[axis] is None for axis in "xyz"):
-                        raise ValueError("Kopyayı taşımak için offset alanında en az bir eksen değeri gerekli.")
-                    new_obj.location = tuple(
-                        float(obj.location[i]) + (offset[axis] if offset[axis] is not None else 0.0)
-                        for i, axis in enumerate("xyz")
-                    )
-                bpy.ops.object.select_all(action='DESELECT')
-                new_obj.select_set(True)
-                context.view_layer.objects.active = new_obj
-                result = obj.name + " kopyalandı: " + new_obj.name
-                if action == "duplicate_move":
-                    result += " (belirtilen konum farkı uygulandı)."
-
-            elif action == "rotate":
-                obj = resolve_target()
-                rotation = get_vector("rotation")
-                if all(rotation[axis] is None for axis in "xyz"):
-                    raise ValueError("Döndürme için en az bir eksen açısı gerekli.")
-                obj.rotation_mode = 'XYZ'
-                obj.rotation_euler = tuple(
-                    float(obj.rotation_euler[i]) + math.radians(rotation[axis] if rotation[axis] is not None else 0.0)
-                    for i, axis in enumerate("xyz")
-                )
-                result = obj.name + " döndürüldü."
-
-            elif action == "hide":
-                obj = resolve_target()
-                obj.hide_set(True)
-                result = obj.name + " görünümde gizlendi."
-
-            elif action == "unhide":
-                obj = resolve_target()
-                obj.hide_set(False)
-                result = obj.name + " görünür hâle getirildi."
-
-            elif action == "focus":
-                obj = resolve_target()
-                bpy.ops.object.select_all(action='DESELECT')
-                obj.select_set(True)
-                context.view_layer.objects.active = obj
-                focused = False
-                if context.screen is not None:
-                    for area in context.screen.areas:
-                        if area.type == 'VIEW_3D':
-                            region = next((item for item in area.regions if item.type == 'WINDOW'), None)
-                            if region is not None:
-                                with context.temp_override(area=area, region=region):
-                                    bpy.ops.view3d.view_selected(use_all_regions=False)
-                                focused = True
-                                break
-                if not focused:
-                    raise RuntimeError("3D View alanı bulunamadı; nesne seçildi ancak görünüm odaklanamadı.")
-                result = obj.name + " seçildi ve görünüm nesneye odaklandı."
-
-            elif action == "info":
-                obj = resolve_target()
-                loc = tuple(round(float(value), 4) for value in obj.location)
-                dims = tuple(round(float(value), 4) for value in obj.dimensions)
-                rot = tuple(round(math.degrees(float(value)), 2) for value in obj.rotation_euler)
-                result = (
-                    "Nesne: " + obj.name +
-                    " | Tür: " + obj.type +
-                    " | Konum: " + str(loc) +
-                    " | Boyut: " + str(dims) +
-                    " | Dönüş (derece): " + str(rot)
-                )
-
-            elif action == "count":
-                scene_objects = list(context.scene.objects)
-                mesh_count = sum(1 for item in scene_objects if item.type == 'MESH')
-                camera_count = sum(1 for item in scene_objects if item.type == 'CAMERA')
-                light_count = sum(1 for item in scene_objects if item.type == 'LIGHT')
-                result = (
-                    "Sahne nesne sayısı: " + str(len(scene_objects)) +
-                    " | Mesh: " + str(mesh_count) +
-                    " | Kamera: " + str(camera_count) +
-                    " | Işık: " + str(light_count)
-                )
-
-            elif action == "list":
-                names = sorted(item.name for item in context.scene.objects)
-                result = "Sahnedeki nesneler (" + str(len(names)) + "): " + (", ".join(names) if names else "Yok")
 
             else:
                 raise ValueError("Desteklenmeyen veya belirsiz AI komutu: " + action)
@@ -1911,17 +1796,17 @@ class AIStudioPanel(bpy.types.Panel):
         history_box.prop(
             settings,
             "show_version_history",
-            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.30.0",
+            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.29.0",
             icon='TRIA_DOWN' if settings.show_version_history else 'TRIA_RIGHT',
             emboss=False
         )
         if settings.show_version_history:
             history_col = history_box.column(align=True)
             history_col.label(text="TÜRKÇE")
-            history_col.label(text="• Gemini AI komut motoruna yeni nesne ve sahne işlemleri eklendi.")
+            history_col.label(text="• Gemini yorumlu Blender komutlarının kontrollü çalıştırılması eklendi.")
             history_col.separator()
             history_col.label(text="ENGLISH")
-            history_col.label(text="• Added new object and scene operations to the Gemini AI command engine.")
+            history_col.label(text="• Added controlled execution of Gemini-interpreted Blender commands.")
 
         credits = layout.box()
         credits.label(text="DEVELOPER INFORMATION", icon='INFO')
@@ -1929,7 +1814,7 @@ class AIStudioPanel(bpy.types.Panel):
         credits.label(text="3D AI STUDIO Development")
 
         layout.separator()
-        layout.label(text="3D AI STUDIO | Version 1.30.0")
+        layout.label(text="3D AI STUDIO | Version 1.29.0")
 
 
 # ==================================================
@@ -1964,7 +1849,7 @@ def register():
         bpy.app.handlers.depsgraph_update_post.append(_active_mesh_selection_watcher)
     global _LAST_ACTIVE_OBJECT_POINTER
     _LAST_ACTIVE_OBJECT_POINTER = None
-    print("3D AI STUDIO VERSION 1.30.0 READY!")
+    print("3D AI STUDIO VERSION 1.29.0 READY!")
 
 
 # ==================================================
