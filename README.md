@@ -2,101 +2,86 @@
 
 Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklentisi.
 
-## Test ve Doğrulama Raporu
+## 1.29.0 – Test ve Doğrulama Raporu
 
-**Test edilen sürüm:** 1.29.0  
-**Test ortamı:** Blender 5.3 · Windows 11  
-**Yapay zekâ sağlayıcısı:** Google Gemini  
-**Test durumu:** Aşağıda listelenen desteklenen işlemler ve güvenlik kontrolleri kullanıcı tarafından Blender içinde denenmiş ve başarılı olarak bildirilmiştir.
+- **Blender:** 5.3
+- **İşletim sistemi:** Windows 11
+- **Yapay zekâ:** Google Gemini
+- **Test yöntemi:** Gemini komut yorumlama (`Interpret with Gemini`) ve desteklenen komutların sahnede uygulanması (`Execute AI Interpretation`).
+- **Rapor kaynağı:** Kullanıcının Blender ortamında gerçekleştirdiği testler ve bildirdiği sonuçlar.
 
-Bu bölüm, 1.29.0 sürümünde gerçekleştirilen test aşamalarını ve gözlemlenen sonuçları kaydeder. Testler, Gemini'nin komut yorumlamasını ve yorumlanan komutların Blender sahnesinde uygulanmasını ayrı aşamalarda kontrol eder.
+Aşağıdaki liste, 1.29.0 sürümünde gerçekleştirilen testleri kronolojik sırayla kaydeder. “Yorumlama” ifadesi yalnızca Gemini sonucunun kontrol edildiğini; “uygulama” ifadesi komutun Blender sahnesinde de çalıştırıldığını belirtir.
 
-### 1. Nesne oluşturma testleri
+### A. Nesne oluşturma
 
-| No | Test adı | Girilen doğal dil komutu | Kontrol edilen sonuç |
+| No | Test | Komut | Sonuç |
 |---:|---|---|---|
-| 1 | Küp oluşturma | Bir küp oluştur. | Küp oluşturma komutu yorumlandı ve sahnede oluşturuldu. |
-| 2 | Silindir oluşturma | Bir silindir oluştur. | Silindir sahnede oluşturuldu. |
-| 3 | Maymun (Monkey) oluşturma | Bir maymun oluştur. | Monkey nesnesi sahnede oluşturuldu. |
-| 4 | Küre oluşturma | Bir küre oluştur. | Küre sahnede oluşturuldu. |
-| 5 | Koni oluşturma | Bir koni oluştur. | Koni sahnede oluşturuldu. |
-| 6 | Torus oluşturma | Bir simit oluştur. | Torus sahnede oluşturuldu. |
-| 7 | Üçgen oluşturma | Bir üçgen oluştur. | Üçgen sahnede oluşturuldu. |
+| 1 | Küp oluşturma | Bir küp oluştur. | Başarılı – küp oluşturuldu. |
+| 2 | Silindir oluşturma | Bir silindir oluştur. | Başarılı – silindir oluşturuldu. |
+| 3 | Monkey oluşturma | Bir maymun oluştur. | Başarılı – Monkey oluşturuldu. |
+| 4 | Küre oluşturma | Bir küre oluştur. | Başarılı – küre oluşturuldu. |
+| 5 | Koni oluşturma | Bir koni oluştur. | Başarılı – koni oluşturuldu. |
+| 6 | Torus oluşturma | Bir simit oluştur. | Başarılı – Torus oluşturuldu. |
+| 7 | Üçgen oluşturma | Bir üçgen oluştur. | Başarılı – üçgen oluşturuldu. |
 
-### 2. Nesne seçme testi
+### B. Seçme, taşıma, boyutlandırma ve yeniden adlandırma
 
-| No | Test adı | Girilen doğal dil komutu | Kontrol edilen sonuç |
+| No | Test | Komut | Sonuç |
 |---:|---|---|---|
-| 8 | Mevcut nesneyi seçme | Cube nesnesini seç. | Gemini komutu `select` eylemi olarak yorumladı ve Cube seçildi. |
+| 8 | Mevcut nesneyi seçme | Cube nesnesini seç. | Başarılı – Cube seçildi. |
+| 9 | X ekseninde pozitif taşıma | Cube nesnesini X ekseninde 3 birim taşı. | Yorumlama ve sahnede uygulama başarılı. |
+| 10 | İki kat büyütme | Cube nesnesini 2 kat büyüt. | `dimensions = (2.0, 2.0, 2.0)`; uygulama başarılı. |
+| 11 | Temel yeniden adlandırma | Cube nesnesinin adını Masa olarak değiştir. | Başarılı – nesne adı değiştirildi. |
+| 12 | Günlük Türkçe hareket ifadesi | Masa nesnesini biraz sağa doğru hareket ettir. | Başarılı – doğal dil komutu yorumlandı. |
+| 13 | Negatif X yönünde taşıma | Masa nesnesini X ekseninde 5 birim sola taşı. | Yorumlama ve sahnede uygulama başarılı. |
+| 14 | Z ekseninde yukarı taşıma | Masa nesnesini 4 birim yukarı kaldır. | `location = (0, 0, 4)`; uygulama başarılı. |
+| 15 | Yarı boyuta küçültme | Masa nesnesini yarı boyutuna küçült. | `dimensions = (0.5, 0.5, 0.5)`; uygulama başarılı. |
+| 16 | Türkçe ifadeyle yeniden adlandırma | Masa nesnesinin ismini Çalışma Masası yap. | Başarılı – nesne adı değiştirildi. |
+| 17 | Türkçe karakterli yeni ad | Çalışma Masasının adını Öğretmen Masası olarak değiştir. | Gemini komutu başarılı şekilde yorumladı. |
+| 18 | Art arda işlem | Öğretmen Masasını Z ekseninde 2 birim yukarı taşı. | Yorumlama ve sahnede uygulama başarılı. |
 
-### 3. Nesne taşıma testleri
+### C. Hedef nesne bulunamadı kontrolleri
 
-| No | Test adı | Girilen doğal dil komutu | Kontrol edilen sonuç |
+Bu testlerde sahnede bulunmayan `araba` adlı nesne hedef olarak kullanıldı.
+
+| No | Test | Komut | Sonuç |
 |---:|---|---|---|
-| 9 | X ekseninde pozitif taşıma | Cube nesnesini X ekseninde 3 birim taşı. | Yorumlama kontrol edildi; komut çalıştırıldı. |
-| 10 | Günlük Türkçe ifadeyle taşıma | Masa nesnesini biraz sağa doğru hareket ettir. | Doğal Türkçe hareket ifadesi başarıyla yorumlandı. |
-| 11 | X ekseninde negatif taşıma | Masa nesnesini X ekseninde 5 birim sola taşı. | Negatif X yönünde taşıma uygulandı. |
-| 12 | Z ekseninde yukarı taşıma | Masa nesnesini 4 birim yukarı kaldır. | Konum değeri `(0, 0, 4)` olarak yorumlandı ve uygulandı. |
-| 13 | Ondalıklı değerle taşıma | Çalışma Masasını X ekseninde 2.5 birim taşı. | Ondalıklı konum değeri başarıyla yorumlandı. |
-| 14 | Birden fazla eksende taşıma | Çalışma Masasını X ekseninde 2, Y ekseninde 3, Z ekseninde 1 birim taşı. | Üç eksenli konum değeri başarıyla yorumlandı. |
-| 15 | Art arda işlem | Öğretmen Masasını Z ekseninde 2 birim yukarı taşı. | Önceki yeniden adlandırma işleminden sonra hedef nesne bulundu; taşıma yorumlandı ve uygulandı. |
+| 19 | Olmayan nesneyi seçme | Araba nesnesini seç. | “Hedef nesne bulunamadı” uyarısı verildi. |
+| 20 | Olmayan nesneyi taşıma | Araba nesnesini X ekseninde 5 birim taşı. | “Hedef nesne bulunamadı” uyarısı verildi. |
+| 21 | Olmayan nesneyi yeniden adlandırma | Araba nesnesinin adını Otomobil olarak değiştir. | “Hedef nesne bulunamadı” uyarısı verildi. |
 
-### 4. Nesne boyutlandırma testleri
+### D. Geçersiz ve boş komut kontrolleri
 
-| No | Test adı | Girilen doğal dil komutu | Kontrol edilen sonuç |
+| No | Test | Komut | Sonuç |
 |---:|---|---|---|
-| 16 | İki kat büyütme | Cube nesnesini 2 kat büyüt. | Ölçek değerleri `(2.0, 2.0, 2.0)` olarak yorumlandı ve uygulandı. |
-| 17 | Yarı boyuta küçültme | Masa nesnesini yarı boyutuna küçült. | Ölçek değerleri `(0.5, 0.5, 0.5)` olarak yorumlandı ve uygulandı. |
-| 18 | Eksenlere göre farklı boyutlandırma | Çalışma Masasının X boyutunu 2, Y boyutunu 3, Z boyutunu 1 yap. | Boyutlandırma eylemi ve üç eksenli değerler başarıyla yorumlandı. |
+| 22 | Desteklenmeyen komut | Bir nesneyi uzaya gönder. | Eylem `unknown` olarak yorumlandı; “AI komutu geçersiz” uyarısı gösterildi. |
+| 23 | Boş komut | Komut alanını boş bırakıp yorumlamayı başlat. | “Önce bir doğal dil komutu girin” uyarısı gösterildi. |
+| 24 | Desteklenmeyen silme komutu | Öğretmen Masasını sil. | Eylem `unknown` olarak yorumlandı. Silme işlemi 1.29.0 sürümünde desteklenmiyor. |
 
-### 5. Yeniden adlandırma testleri
+### E. Dil ve sayısal değer yorumlama
 
-| No | Test adı | Girilen doğal dil komutu | Kontrol edilen sonuç |
+| No | Test | Komut | Sonuç |
 |---:|---|---|---|
-| 19 | Temel yeniden adlandırma | Cube nesnesinin adını Masa olarak değiştir. | Nesne adı Masa olarak değiştirildi. |
-| 20 | Günlük Türkçe ifadeyle yeniden adlandırma | Masa nesnesinin ismini Çalışma Masası yap. | Nesne adı Çalışma Masası olarak değiştirildi. |
-| 21 | Türkçe karakterlerle yeniden adlandırma | Çalışma Masasının adını Öğretmen Masası olarak değiştir. | Türkçe karakter içeren yeni ad başarıyla uygulandı. |
+| 25 | Büyük harfli Türkçe komut | ÇALIŞMA MASASINI X EKSENİNDE 2 BİRİM TAŞI. | Başarılı – komut yorumlandı. |
+| 26 | Ondalıklı değer | Çalışma Masasını X ekseninde 2.5 birim taşı. | Başarılı – yorumlama sonucu kullanıcı tarafından doğrulandı. |
+| 27 | Çok eksenli taşıma | Çalışma Masasını X ekseninde 2, Y ekseninde 3, Z ekseninde 1 birim taşı. | Başarılı – çok eksenli komut yorumlandı. |
+| 28 | Eksenlere göre farklı boyutlandırma | Çalışma Masasının X boyutunu 2, Y boyutunu 3, Z boyutunu 1 yap. | Başarılı – eksen değerleri yorumlandı. |
 
-### 6. Hedef nesne bulunamadı kontrolleri
+## Test özeti
 
-Bu kontrollerde sahnede bulunmayan `araba` nesnesi hedef olarak kullanıldı.
+1. **Oluşturma:** 7 farklı nesne türü başarıyla oluşturuldu.
+2. **Seçme:** Mevcut nesne başarıyla seçildi.
+3. **Taşıma:** Pozitif/negatif eksen, günlük Türkçe ifade, Z ekseni ve art arda işlem senaryoları denendi.
+4. **Boyutlandırma:** Tekdüze büyütme ve küçültme ile eksenlere göre farklı boyut değerleri denendi.
+5. **Yeniden adlandırma:** Temel ve Türkçe ifadeli ad değiştirme denendi.
+6. **Hedef doğrulama:** Sahne dışındaki hedef nesne için sistem “Hedef nesne bulunamadı” uyarısı verdi.
+7. **Hata kontrolleri:** Geçersiz komut ve boş komut uygun uyarılarla reddedildi.
+8. **Dil ve sayı biçimleri:** Büyük harf, Türkçe karakter, ondalıklı sayı ve çok eksenli değerler denendi.
 
-| No | Test adı | Girilen doğal dil komutu | Kontrol edilen sonuç |
-|---:|---|---|---|
-| 22 | Olmayan nesneyi seçme | Araba nesnesini seç. | `Hedef nesne bulunamadı` uyarısı verildi. |
-| 23 | Olmayan nesneyi taşıma | Araba nesnesini X ekseninde 5 birim taşı. | `Hedef nesne bulunamadı` uyarısı verildi; işlem uygulanmadı. |
-| 24 | Olmayan nesneyi yeniden adlandırma | Araba nesnesinin adını Otomobil olarak değiştir. | `Hedef nesne bulunamadı` uyarısı verildi; işlem uygulanmadı. |
+### Sürüm kapsamı ve notlar
 
-### 7. Geçersiz ve boş komut kontrolleri
-
-| No | Test adı | Girilen doğal dil komutu | Kontrol edilen sonuç |
-|---:|---|---|---|
-| 25 | Desteklenmeyen komut | Bir nesneyi uzaya gönder. | Eylem `unknown` olarak yorumlandı ve `AI komutu geçersiz` uyarısı gösterildi. |
-| 26 | Boş komut | Komut alanı boş bırakıldı. | `Önce bir doğal dil komutu girin` uyarısı gösterildi. |
-| 27 | Desteklenmeyen silme işlemi | Öğretmen Masasını sil. | Eylem `unknown` olarak yorumlandı. Silme işleminin 1.29.0 sürümünde desteklenmediği doğrulandı. |
-
-### 8. Dil ve sayısal değer yorumlama kontrolleri
-
-| No | Test adı | Girilen doğal dil komutu | Kontrol edilen sonuç |
-|---:|---|---|---|
-| 28 | Büyük harfli Türkçe komut | ÇALIŞMA MASASINI X EKSENİNDE 2 BİRİM TAŞI. | Büyük harfli komut başarıyla yorumlandı. |
-| 29 | Ondalıklı sayısal değer | Çalışma Masasını X ekseninde 2.5 birim taşı. | Ondalıklı sayı başarıyla yorumlandı. |
-| 30 | Çok eksenli konum değerleri | X: 2, Y: 3, Z: 1 birim taşıma komutu. | Üç eksene ait değerler başarıyla yorumlandı. |
-| 31 | Türkçe karakterlerin korunması | Öğretmen Masası adını kullanarak yeniden adlandırma. | `Ö`, `ğ`, `ş` gibi Türkçe karakterler içeren ad başarıyla işlendi. |
-
-> **Kayıt notu:** Aynı senaryo birden fazla tabloda farklı bir açıdan açıklanmış olabilir. Test numaraları, yukarıdaki bölüm başlıkları altında rapor düzeni için verilmiştir; benzersiz test sayısı olarak yorumlanmamalıdır. Kullanıcı tarafından başarılı olduğu bildirilmeyen bir test bu rapora başarılı olarak eklenmemiştir.
-
-## 1.29.0 sürümünde doğrulanan kapsam
-
-- Desteklenen temel nesneleri doğal dil komutlarıyla oluşturma.
-- Mevcut nesneyi seçme.
-- Nesneyi eksenler boyunca taşıma.
-- Nesneyi tekdüze veya eksenlere göre farklı oranlarda boyutlandırma.
-- Nesneyi yeniden adlandırma.
-- Türkçe doğal dil, büyük harf, Türkçe karakter ve ondalıklı değer yorumlama.
-- Sahnedeki hedef nesne bulunamadığında işlemi durdurma.
-- Boş ve desteklenmeyen komutları reddetme.
-
-**Kapsam dışı:** Nesne silme komutu 1.29.0 sürümünde desteklenmemektedir. Testte `unknown` olarak tanınması beklenen davranıştır.
+- 1.29.0 sürümünde desteklenen eylemler: nesne oluşturma, seçme, taşıma, boyutlandırma ve yeniden adlandırma.
+- Nesne silme bu sürümde desteklenmemektedir; silme isteğinin `unknown` olarak yorumlanması beklenen sonuçtur.
+- Yalnızca sahnede gerçekten çalıştırıldığı kullanıcı tarafından bildirilen testler “uygulama başarılı” olarak işaretlenmiştir. Yalnızca yorumlama sonucu bildirilen testler ayrıca belirtilmiştir.
 
 ---
