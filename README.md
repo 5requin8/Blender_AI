@@ -7,7 +7,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 - **Blender:** 5.3
 - **İşletim sistemi:** Windows 11
 - **Yapay zekâ:** Google Gemini
-- **Test yöntemi:** Gemini komut yorumlama (\`Interpret with Gemini\`) ve desteklenen komutların sahnede uygulanması (\`Execute AI Interpretation\`).
+- **Test yöntemi:** Gemini komut yorumlama (`Interpret with Gemini`) ve desteklenen komutların sahnede uygulanması (`Execute AI Interpretation`).
 - **Rapor kaynağı:** Kullanıcının Blender ortamında gerçekleştirdiği testler ve bildirdiği sonuçlar.
 
 Aşağıdaki test başlıkları, 1.29.0 sürümünde gerçekleştirildikleri sırayla listelenmiştir. Her maddenin sonunda, testin beklenen sonucu verdiği belirtilmiştir. Yalnızca yorumlama yapılan testler ayrıca açıklanmıştır.
@@ -46,9 +46,9 @@ Bu testlerde sahnede bulunmayan “araba” adlı nesne hedef olarak kullanılm�
 
 ### D. Geçersiz ve boş komut kontrolleri
 
-22. **Desteklenmeyen komut:** “Bir nesneyi uzaya gönder.” — Eylem \`unknown\` olarak yorumlanmış ve “AI komutu geçersiz” uyarısı gösterilmiştir; başarılı sonuç alınmıştır.
+22. **Desteklenmeyen komut:** “Bir nesneyi uzaya gönder.” — Eylem `unknown` olarak yorumlanmış ve “AI komutu geçersiz” uyarısı gösterilmiştir; başarılı sonuç alınmıştır.
 23. **Boş komut:** Komut alanı boş bırakılarak yorumlama başlatılmıştır — “Önce bir doğal dil komutu girin” uyarısı gösterilmiştir; başarılı sonuç alınmıştır.
-24. **Desteklenmeyen silme komutu:** “Öğretmen Masasını sil.” — Eylem \`unknown\` olarak yorumlanmıştır. Silme işlemi 1.29.0 sürümünde desteklenmediğinden beklenen sonuç alınmıştır.
+24. **Desteklenmeyen silme komutu:** “Öğretmen Masasını sil.” — Eylem `unknown` olarak yorumlanmıştır. Silme işlemi 1.29.0 sürümünde desteklenmediğinden beklenen sonuç alınmıştır.
 
 ### E. Dil ve sayısal değer yorumlama
 
@@ -68,7 +68,7 @@ Bu testlerde sahnede bulunmayan “araba” adlı nesne hedef olarak kullanılm�
 ### Sürüm kapsamı ve notlar
 
 - 1.29.0 sürümünde desteklenen eylemler: nesne oluşturma, seçme, taşıma, boyutlandırma ve yeniden adlandırma.
-- Nesne silme bu sürümde desteklenmemektedir; silme isteğinin \`unknown\` olarak yorumlanması beklenen sonuçtur.
+- Nesne silme bu sürümde desteklenmemektedir; silme isteğinin `unknown` olarak yorumlanması beklenen sonuçtur.
 - Yalnızca Blender sahnesinde çalıştırıldığı kullanıcı tarafından bildirilen testler uygulama testi olarak değerlendirilmiştir. Diğer maddelerde yorumlama veya beklenen hata davranışı kontrol edilmiştir.
 
 ---
