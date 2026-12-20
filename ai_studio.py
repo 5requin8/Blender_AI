@@ -1263,6 +1263,12 @@ Desteklenen action değerleri:
 - set_render_visibility: render görünürlüğünü ayarlama
 - rename_collection: koleksiyon adını değiştirme
 - delete_collection: boş koleksiyonu silme
+set_parent için parent_object alanına üst nesnenin tam adını yaz. clear_parent için hedef nesne yeterlidir.
+add_modifier için modifier_type alanını desteklenen türlerden seç: BEVEL, SUBSURF, SOLIDIFY, ARRAY, MIRROR, BOOLEAN, DECIMATE, REMESH, WIREFRAME.
+apply_modifier ve remove_modifier için modifier_name belirtilebilir; belirtilmezse son modifier kullanılır.
+set_modifier_property için modifier_name, modifier_property ve modifier_value alanlarını doldur.
+set_viewport_visibility ve set_render_visibility için visible true veya false olmalıdır.
+rename_collection için collection_name mevcut adı, new_name yeni adı belirtir. delete_collection yalnızca boş koleksiyonu siler.
 - unknown: desteklenmeyen veya belirsiz komut
 
 create için object_type şu değerlerden biri olmalı: CUBE, SPHERE, CYLINDER, CONE, TORUS, TRIANGLE, MONKEY.
@@ -1782,8 +1788,7 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                     allowed_properties = {
                         "width", "segments", "profile", "limit_method",
                         "levels", "render_levels", "thickness", "offset",
-                        "count", "relative_offset_displace", "constant_offset_displace",
-                        "use_axis", "ratio", "octree_depth", "thresh",
+                        "count", "ratio", "octree_depth", "thresh",
                         "use_smooth_shade", "show_viewport", "show_render"
                     }
                     if property_name not in allowed_properties or not hasattr(modifier, property_name):
