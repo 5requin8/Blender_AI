@@ -1258,7 +1258,7 @@ Desteklenen action değerleri:
 create için object_type şu değerlerden biri olmalı: CUBE, SPHERE, CYLINDER, CONE, TORUS, TRIANGLE, MONKEY.
 Nesne gerektiren action'larda target_object mümkünse nesne adı olmalı. Kullanıcı 'seçili nesne' diyorsa target_object değerini null bırak ve target='ACTIVE_OBJECT' kullan.
 location, dimensions, rotation ve offset alanlarında sayısal değerler sayı olmalı; belirtilmeyen değerler null olmalı.
-rotate için rotation değerleri derece cinsindendir. duplicate_move için offset kopyanın mevcut konumuna eklenecek farktır.
+rotate için rotation değerleri derece cinsindendir. duplicate_move için offset kopyanın mevcut konumuna eklenecek farktır. join için target_objects listesine birleştirilecek en az iki Mesh nesnesinin tam adını yaz. separate için separate_mode değerini LOOSE olarak ayarla. mirror için axis alanını X, Y veya Z yap. set_origin için origin_type alanını uygun değerle doldur. create_collection için collection_name kullan.
 
 Çıktı TAM OLARAK şu JSON alanlarını içermeli:
 {
@@ -1272,6 +1272,7 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
   "offset": {"x": number_or_null, "y": number_or_null, "z": number_or_null},
   "target_objects": ["NesneA", "NesneB"],
   "axis": "X|Y|Z",
+  "separate_mode": "LOOSE|SELECTED",
   "origin_type": "ORIGIN_GEOMETRY|ORIGIN_CURSOR|ORIGIN_CENTER_OF_MASS|ORIGIN_CENTER_OF_VOLUME",
   "collection_name": "Koleksiyon adı veya null",
   "apply_location": true,
