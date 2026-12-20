@@ -20,7 +20,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | 4 | **Rename Material** | Var olan malzemenin adını değiştirme | Başarılı |
 | 5 | **Set Base Color** | Principled BSDF ana rengini RGBA değerleriyle değiştirme | Başarılı |
 | 6 | **Set Metallic** | Metalik değerini 0–1 aralığında ayarlama | Başarılı |
-| 7 | **Set Roughness** | Pürüzlülük değerini 0–1 aralığında ayarlama | Bekliyor |
+| 7 | **Set Roughness** | Pürüzlülük değerini 0–1 aralığında ayarlama | Başarılı |
 | 8 | **Set Emission Color** | Principled BSDF emisyon rengini ayarlama | Bekliyor |
 | 9 | **Set Emission Strength** | Emisyon gücünü sıfır veya pozitif değerle ayarlama | Bekliyor |
 | 10 | **List Materials** | Blender veri tabanındaki malzemeleri listeleme | Bekliyor |
