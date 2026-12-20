@@ -1,12 +1,18 @@
 {
-  "version": "1.29.0",
+  "version": "1.30.0",
   "download_url": "https://raw.githubusercontent.com/5requin8/Blender_AI/main/ai_studio.py",
   "release_notes": {
     "tr": [
-      "Gemini tarafından yorumlanan desteklenen komutları Blender sahnesinde çalıştırma özelliği eklendi."
+      "Gemini komut motoruna nesne silme, kopyalama, kopyayı taşıma, döndürme, gizleme/gösterme, görünüme odaklanma, nesne bilgisi, nesne sayımı ve nesne listeleme işlemleri eklendi.",
+      "Execute AI Interpretation düğmesi Interpret with Gemini düğmesinin yanına taşındı.",
+      "Modeling Engine bölümü açılır-kapanır hâle getirildi ve varsayılan olarak kapatıldı.",
+      "Sürüm bilgisinin yanına son güncelleme tarih ve saati eklendi."
     ],
     "en": [
-      "Added execution of supported Gemini-interpreted commands in the Blender scene."
+      "Added object deletion, duplication, duplicate-and-move, rotation, hide/show, viewport focus, object information, object counting, and object listing to the Gemini command engine.",
+      "Moved the Execute AI Interpretation button beside Interpret with Gemini.",
+      "Made the Modeling Engine section collapsible and closed by default.",
+      "Added the latest update date and time beside the version information."
     ]
   }
 }
