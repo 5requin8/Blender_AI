@@ -65,7 +65,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 |---:|---|---|---|
 | 1 | **Extrude Mesh** | AI'nın Object Mode'dan Edit Mode'a geçerek üst yüzeyi otomatik seçmesi ve Z yönünde uzatması | Başarılı |
 | 2 | **Inset Faces** | AI'nın Object Mode'dan Edit Mode'a geçerek üst yüzeyi otomatik seçmesi ve 0.3 birim inset uygulaması | Başarılı |
-| 3 | **Bevel Geometry** | Seçili kenarlara segmentli geometrik bevel uygulama | Bekliyor |
+| 3 | **Bevel Geometry** | AI'nın Object Mode'dan Edit Mode'a geçerek üst yüzey kenarlarını otomatik seçmesi ve 0.2 genişlikte 3 segmentli bevel uygulaması | Başarılı |
 | 4 | **Subdivide Mesh** | Seçili geometriyi belirtilen kesim sayısıyla bölme | Bekliyor |
 | 5 | **Loop Cut** | Seçili kenar halkasına loop cut ekleme | Bekliyor |
 | 6 | **Knife Cut** | Belirtilen düzlemle mesh kesme | Bekliyor |
