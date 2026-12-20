@@ -805,7 +805,7 @@ class AIStudioProperties(bpy.types.PropertyGroup):
     interpretation: bpy.props.StringProperty(
         name="Gemini Interpretation",
         default="",
-        description="Structured JSON interpretation returned by Gemini; execute it with the dedicated safe execution button"
+        description="Structured JSON interpretation returned by Gemini and executed automatically"
     )
 
     history: bpy.props.StringProperty(
@@ -1188,7 +1188,7 @@ class AIStudioTestGeminiConnection(bpy.types.Operator):
 class AIStudioInterpretCommand(bpy.types.Operator):
     bl_idname = "ai_studio.interpret_command"
     bl_label = "Interpret with Gemini"
-    bl_description = "Interpret the Turkish natural-language command with Gemini without executing it"
+    bl_description = "Interpret the Turkish natural-language command with Gemini and execute it automatically"
 
     def execute(self, context):
         settings = context.scene.ai_studio_settings
@@ -1399,9 +1399,12 @@ Kullanıcı komutu:
                 raise ValueError("explanation_tr metin olmalı.")
 
             settings.interpretation = json.dumps(data, ensure_ascii=False, indent=2)
-            settings.result = "Gemini komutu yorumladı; henüz Blender'da çalıştırılmadı."
-            self.report({'INFO'}, "Gemini command interpretation successful | Model: " + selected_model)
-            print("3D AI STUDIO: Gemini interpretation successful")
+            print("3D AI STUDIO: Gemini interpretation successful; executing command")
+            execution_result = bpy.ops.ai_studio.execute_interpretation()
+            if 'CANCELLED' in execution_result:
+                self.report({'ERROR'}, settings.result[:220] or "AI komutu çalıştırılamadı.")
+                return {'CANCELLED'}
+            self.report({'INFO'}, "AI komutu Gemini ile yorumlandı ve çalıştırıldı | Model: " + selected_model)
             return {'FINISHED'}
 
         except json.JSONDecodeError as error:
@@ -2620,19 +2623,7 @@ class AIStudioPanel(bpy.types.Panel):
         row = box.row(align=True)
         row.operator(
             "ai_studio.interpret_command",
-            text="Interpret with Gemini",
-            icon='WORLD'
-        )
-        execute_interpretation_row = row.row(align=True)
-        execute_interpretation_row.enabled = bool(settings.interpretation)
-        execute_interpretation_row.operator(
-            "ai_studio.execute_interpretation",
-            text="Execute AI Interpretation",
-            icon='PLAY'
-        )
-        row.operator(
-            "ai_studio.execute",
-            text="Execute Command",
+            text="Interpret & Execute",
             icon='PLAY'
         )
 
