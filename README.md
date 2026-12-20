@@ -37,7 +37,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | 16 | **Set Transmission Weight** | Işık geçirgenliğini 0–1 aralığında ayarlama | Başarılı |
 | 17 | **Set Coat Weight** | Üst kaplama ağırlığını 0–1 aralığında ayarlama | Başarılı |
 | 18 | **Set Coat Roughness** | Üst kaplama pürüzlülüğünü 0–1 aralığında ayarlama | Başarılı |
-| 19 | **Set IOR** | Kırılma indisini sıfırdan büyük değerle ayarlama | Bekliyor |
+| 19 | **Set IOR** | Kırılma indisini sıfırdan büyük değerle ayarlama | Başarılı |
 | 20 | **Set Viewport Display Color** | Malzemenin viewport görüntüleme rengini RGBA ile ayarlama | Bekliyor |
 
 ## Test özeti
