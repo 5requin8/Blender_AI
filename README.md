@@ -63,7 +63,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
-| 1 | **Extrude Mesh** | Seçili Mesh geometrisini Z yönünde uzatma | Bekliyor |
+| 1 | **Extrude Mesh** | AI'nın Object Mode'dan Edit Mode'a geçerek üst yüzeyi otomatik seçmesi ve Z yönünde uzatması | Başarılı |
 | 2 | **Inset Faces** | Seçili yüzlere inset uygulama | Bekliyor |
 | 3 | **Bevel Geometry** | Seçili kenarlara segmentli geometrik bevel uygulama | Bekliyor |
 | 4 | **Subdivide Mesh** | Seçili geometriyi belirtilen kesim sayısıyla bölme | Bekliyor |
