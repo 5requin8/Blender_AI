@@ -2,7 +2,7 @@
 
 Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklentisi.
 
-## 1.30.0 – Test ve Doğrulama Raporu
+## 1.31.0 – Test ve Doğrulama Raporu
 
 - **Blender:** 5.3
 - **İşletim sistemi:** Windows 11
@@ -14,35 +14,30 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
-| 1 | **Hedef nesneyi silme** | Hedef olarak belirtilen Mesh nesnesini silme | Başarılı sonuç alınmıştır. |
-| 2 | **Hedef nesneyi kopyalama** | Hedef nesnenin bağımsız kopyasını oluşturma | Başarılı sonuç alınmıştır. |
-| 3 | **Kopyayı taşıma** | Nesneyi kopyalayıp belirtilen konum farkını uygulama | Başarılı sonuç alınmıştır. |
-| 4 | **Hedef nesneyi döndürme** | Nesneyi belirtilen eksen açısıyla döndürme | Başarılı sonuç alınmıştır. |
-| 5 | **Hedef nesneyi gizleme** | Hedef nesneyi görünümde gizleme | Başarılı sonuç alınmıştır. |
-| 6 | **Gizli nesneyi gösterme** | Gizlenmiş Mesh nesnesini yeniden görünür yapma | Başarılı sonuç alınmıştır. |
-| 7 | **Görünümü hedef nesneye odaklama** | 3D View görünümünü hedef nesneye odaklama | Başarılı sonuç alınmıştır. |
-| 8 | **Hedef nesne bilgilerini alma** | Ad, tür, konum, boyut ve dönüş bilgilerini görüntüleme | Başarılı sonuç alınmıştır. |
-| 9 | **Nesneleri türlerine göre sayma** | Toplam, Mesh, Camera ve Light sayılarını raporlama | Başarılı sonuç alınmıştır. |
-| 10 | **Sahnedeki nesneleri listeleme** | Sahnedeki nesne adlarını listeleme | Başarılı sonuç alınmıştır. |
+| 1 | **Join Objects** | İki Mesh nesnesini birleştirme ve Küp_A nesnesini aktif tutma | Başarılı sonuç alınmıştır. |
+| 2 | **Separate Objects** | Birleşik Mesh nesnesini bağlantısız parçalara ayırma | Başarılı sonuç alınmıştır. |
+| 3 | **Shade Smooth** | Seçili nesnenin yüzeylerine yumuşak gölgelendirme uygulama | Başarılı sonuç alınmıştır. |
+| 4 | **Apply Transform** | Konum, döndürme ve ölçek dönüşümlerini geometriye uygulama | Başarılı sonuç alınmıştır. |
+| 5 | **Reset Transform** | Konum ve döndürmeyi sıfırlama, ölçeği 1 değerine döndürme | Başarılı sonuç alınmıştır. |
+| 6 | **Set Origin** | Nesnenin origin noktasını geometrinin merkezine taşıma | Başarılı sonuç alınmıştır. |
+| 7 | **Mirror Object** | Nesneyi X ekseninde aynalama | Başarılı sonuç alınmıştır. |
+| 8 | **Set Dimensions** | Nesne boyutlarını X=3, Y=2, Z=1 olarak ayarlama | Başarılı sonuç alınmıştır. |
 
-### B. Arayüz düzenlemeleri
+### B. Koleksiyon işlemleri
 
-| No. | Düzenleme | Uygulama | Durum |
+| No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
-| 1 | **Execute AI Interpretation konumu** | Interpret with Gemini düğmesinin yanına taşındı. | Kaynak koduna eklendi; yayın sonrası Blender arayüzünde kontrol edilecek. |
-| 2 | **Modeling Engine paneli** | Açılır-kapanır yapıldı ve varsayılan kapalı ayarlandı. | Kaynak koduna eklendi; yayın sonrası Blender arayüzünde kontrol edilecek. |
-| 3 | **Sürüm tarih/saat bilgisi** | Sürüm bilgisinin yanına son güncelleme zaman damgası eklendi. | Kaynak koduna eklendi; yayın sonrası Blender arayüzünde kontrol edilecek. |
+| 9 | **Move to Active Collection** | Seçili nesneyi aktif koleksiyona taşıma ve Outliner'da doğrulama | Başarılı sonuç alınmıştır. |
+| 10 | **Create Collection** | Yeni_Koleksiyon adlı koleksiyon oluşturma ve sahneye bağlama | Başarılı sonuç alınmıştır. |
 
 ## Test özeti
 
-- Gemini komut motorunun 10 nesne/sahne işlemi Blender'da test edilmiştir.
-- 10 testin tamamı başarılı olarak bildirilmiştir.
-- Arayüz düzenlemeleri 1.30.0 kaynak koduna eklenmiştir; bu üç yeni arayüz değişikliğinin çalışma zamanı kontrolü yayın sonrasında yapılacaktır.
+- 1.31.0 sürümüne eklenen 10 komut işleminin tamamı Blender 5.3 ortamında kullanıcı tarafından test edilmiştir.
+- **10/10 test başarılı** olarak bildirilmiştir.
 
 ### Sürüm kapsamı ve notlar
 
-- Bu rapor yalnızca 1.30.0 sürümünde eklenen komutları ve düzenlemeleri kapsar.
-- Hedef nesne işlemleri bu sürümde Mesh nesneleri üzerinde uygulanır.
-- Birden fazla gizli Mesh nesnesi bulunduğunda, gösterilecek nesnenin adının belirtilmesi gerekir.
+- Bu rapor yalnızca 1.31.0 sürümünde eklenen on nesne ve koleksiyon işlemini kapsar.
+- Önceki sürümlerin testleri bu rapora tekrar eklenmemiştir.
 
 ---
