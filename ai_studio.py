@@ -2,15 +2,15 @@ bl_info = {
     "name": "3D AI STUDIO",
     "author": "Yusuf KALDIR",
     "maintainer": "Yusuf KALDIR",
-    "version": (1, 30, 0),
+    "version": (1, 31, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > 3D AI",
-    "description": "1.30.0 Update / Güncelleme:\n• Added new object and scene operations to the Gemini AI command engine / Gemini AI komut motoruna yeni nesne ve sahne işlemleri eklendi",
+    "description": "1.31.0 Update / Güncelleme:\n• Added ten object and collection operations to the Gemini AI command engine / Gemini AI komut motoruna on nesne ve koleksiyon işlemi eklendi",
     "category": "3D View",
 }
 
 ADDON_VERSION = ".".join(str(value) for value in bl_info["version"])
-LAST_UPDATE = "20.12.2026 15:17 TRT"
+LAST_UPDATE = "20.12.2026 15:21 TRT"
 
 import bpy
 import math
@@ -1243,6 +1243,16 @@ Desteklenen action değerleri:
 - info: hedef nesnenin türünü ve temel bilgilerini gösterme
 - count: sahnedeki nesne sayılarını raporlama
 - list: sahnedeki nesne adlarını listeleme
+- join: birden fazla Mesh nesnesini birleştirme
+- separate: Mesh nesnesini gevşek parçalara göre ayırma
+- shade_smooth: yumuşak gölgelendirme
+- apply_transform: seçilen dönüşümleri uygulama
+- reset_transform: dönüşümleri sıfırlama
+- set_origin: origin noktasını ayarlama
+- mirror: X/Y/Z ekseninde aynalama
+- set_dimensions: nesne boyutlarını ayarlama
+- move_to_collection: nesneyi aktif koleksiyona taşıma
+- create_collection: yeni koleksiyon oluşturma
 - unknown: desteklenmeyen veya belirsiz komut
 
 create için object_type şu değerlerden biri olmalı: CUBE, SPHERE, CYLINDER, CONE, TORUS, TRIANGLE, MONKEY.
@@ -1252,7 +1262,7 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
 
 Çıktı TAM OLARAK şu JSON alanlarını içermeli:
 {
-  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|unknown",
+  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|join|separate|shade_smooth|apply_transform|reset_transform|set_origin|mirror|set_dimensions|move_to_collection|create_collection|unknown",
   "target": "ACTIVE_OBJECT|NAMED_OBJECT|NONE",
   "target_object": "... veya null",
   "object_type": "CUBE|SPHERE|CYLINDER|CONE|TORUS|TRIANGLE|MONKEY veya null",
@@ -1260,6 +1270,13 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
   "dimensions": {"x": number_or_null, "y": number_or_null, "z": number_or_null},
   "rotation": {"x": number_or_null, "y": number_or_null, "z": number_or_null},
   "offset": {"x": number_or_null, "y": number_or_null, "z": number_or_null},
+  "target_objects": ["NesneA", "NesneB"],
+  "axis": "X|Y|Z",
+  "origin_type": "ORIGIN_GEOMETRY|ORIGIN_CURSOR|ORIGIN_CENTER_OF_MASS|ORIGIN_CENTER_OF_VOLUME",
+  "collection_name": "Koleksiyon adı veya null",
+  "apply_location": true,
+  "apply_rotation": true,
+  "apply_scale": true,
   "new_name": "... veya null",
   "confidence": number,
   "explanation_tr": "kısa Türkçe açıklama"
@@ -1300,7 +1317,7 @@ Kullanıcı komutu:
             if not required.issubset(data.keys()):
                 raise ValueError("Gemini JSON alanları eksik.")
 
-            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "unknown"}
+            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "join", "separate", "shade_smooth", "apply_transform", "reset_transform", "set_origin", "mirror", "set_dimensions", "move_to_collection", "create_collection", "unknown"}
             if data["action"] not in allowed_actions:
                 raise ValueError("Geçersiz action değeri: " + str(data["action"]))
             if not isinstance(data["confidence"], (int, float)):
@@ -1581,6 +1598,109 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
             elif action == "list":
                 names = sorted(item.name for item in context.scene.objects)
                 result = "Sahnedeki nesneler (" + str(len(names)) + "): " + (", ".join(names) if names else "Yok")
+
+            elif action == "join":
+                names = data.get("target_objects")
+                if not isinstance(names, list) or len(names) < 2:
+                    raise ValueError("Birleştirme için en az iki nesne adı gerekli.")
+                objects = []
+                for name in names:
+                    item = bpy.data.objects.get(str(name))
+                    if item is None or item.type != "MESH" or item.name not in context.scene.objects:
+                        raise ValueError("Mesh nesnesi bulunamadı: " + str(name))
+                    objects.append(item)
+                if len({item.as_pointer() for item in objects}) != len(objects):
+                    raise ValueError("Aynı nesne birden fazla kez listelenemez.")
+                bpy.ops.object.select_all(action="DESELECT")
+                for item in objects: item.select_set(True)
+                context.view_layer.objects.active = objects[0]
+                bpy.ops.object.join()
+                result = objects[0].name + " nesnesinde " + str(len(objects)) + " Mesh birleştirildi."
+
+            elif action == "separate":
+                obj = resolve_target()
+                mode = str(data.get("separate_mode") or "LOOSE").upper()
+                if mode != "LOOSE": raise ValueError("Bu sürümde Separate için LOOSE modu desteklenir.")
+                bpy.ops.object.select_all(action="DESELECT")
+                obj.select_set(True)
+                context.view_layer.objects.active = obj
+                bpy.ops.object.mode_set(mode="EDIT")
+                try: bpy.ops.mesh.separate(type="LOOSE")
+                finally:
+                    if obj.mode != "OBJECT": bpy.ops.object.mode_set(mode="OBJECT")
+                result = obj.name + " gevşek parçalara göre ayrıldı."
+
+            elif action == "shade_smooth":
+                obj = resolve_target()
+                for polygon in obj.data.polygons: polygon.use_smooth = True
+                result = obj.name + " yüzeylerine Shade Smooth uygulandı."
+
+            elif action == "apply_transform":
+                obj = resolve_target()
+                flags = (bool(data.get("apply_location", True)), bool(data.get("apply_rotation", True)), bool(data.get("apply_scale", True)))
+                if not any(flags): raise ValueError("En az bir dönüşüm türü seçilmelidir.")
+                bpy.ops.object.select_all(action="DESELECT")
+                obj.select_set(True)
+                context.view_layer.objects.active = obj
+                bpy.ops.object.transform_apply(location=flags[0], rotation=flags[1], scale=flags[2])
+                result = obj.name + " için seçilen dönüşümler uygulandı."
+
+            elif action == "reset_transform":
+                obj = resolve_target()
+                obj.location = (0.0, 0.0, 0.0)
+                obj.rotation_mode = "XYZ"
+                obj.rotation_euler = (0.0, 0.0, 0.0)
+                obj.scale = (1.0, 1.0, 1.0)
+                result = obj.name + " dönüşümleri sıfırlandı."
+
+            elif action == "set_origin":
+                obj = resolve_target()
+                origin_type = str(data.get("origin_type") or "ORIGIN_GEOMETRY").upper()
+                allowed = {"ORIGIN_GEOMETRY", "ORIGIN_CURSOR", "ORIGIN_CENTER_OF_MASS", "ORIGIN_CENTER_OF_VOLUME"}
+                if origin_type not in allowed: raise ValueError("Geçersiz origin_type.")
+                bpy.ops.object.select_all(action="DESELECT")
+                obj.select_set(True)
+                context.view_layer.objects.active = obj
+                bpy.ops.object.origin_set(type=origin_type, center="MEDIAN")
+                result = obj.name + " origin noktası ayarlandı: " + origin_type
+
+            elif action == "mirror":
+                obj = resolve_target()
+                axis = str(data.get("axis") or "").upper()
+                if axis not in {"X", "Y", "Z"}: raise ValueError("Aynalama ekseni X, Y veya Z olmalı.")
+                values = list(obj.scale)
+                values["XYZ".index(axis)] *= -1.0
+                obj.scale = tuple(values)
+                result = obj.name + " " + axis + " ekseninde aynalandı."
+
+            elif action == "set_dimensions":
+                obj = resolve_target()
+                dimensions = get_vector("dimensions")
+                if all(dimensions[a] is None for a in "xyz"): raise ValueError("En az bir boyut değeri gerekli.")
+                current = tuple(float(v) for v in obj.dimensions)
+                values = tuple(dimensions[a] if dimensions[a] is not None else current[i] for i, a in enumerate("xyz"))
+                if min(values) <= 0: raise ValueError("Boyutlar sıfırdan büyük olmalı.")
+                obj.dimensions = values
+                result = obj.name + " boyutları ayarlandı."
+
+            elif action == "move_to_collection":
+                obj = resolve_target()
+                collection = context.view_layer.active_layer_collection.collection
+                if collection in obj.users_collection:
+                    result = obj.name + " zaten aktif koleksiyonda: " + collection.name
+                else:
+                    for old_collection in list(obj.users_collection): old_collection.objects.unlink(obj)
+                    collection.objects.link(obj)
+                    result = obj.name + " aktif koleksiyona taşındı: " + collection.name
+
+            elif action == "create_collection":
+                collection_name = data.get("collection_name")
+                if not isinstance(collection_name, str) or not collection_name.strip(): raise ValueError("Koleksiyon adı belirtilmelidir.")
+                clean_name = collection_name.strip()[:63]
+                if bpy.data.collections.get(clean_name) is not None: raise ValueError("Bu isimde koleksiyon zaten var: " + clean_name)
+                collection = bpy.data.collections.new(clean_name)
+                context.scene.collection.children.link(collection)
+                result = "Yeni koleksiyon oluşturuldu: " + collection.name
 
             else:
                 raise ValueError("Desteklenmeyen veya belirsiz AI komutu: " + action)
@@ -2005,7 +2125,7 @@ def register():
         bpy.app.handlers.depsgraph_update_post.append(_active_mesh_selection_watcher)
     global _LAST_ACTIVE_OBJECT_POINTER
     _LAST_ACTIVE_OBJECT_POINTER = None
-    print("3D AI STUDIO VERSION 1.30.0 READY!")
+    print("3D AI STUDIO VERSION 1.31.0 READY!")
 
 
 # ==================================================
