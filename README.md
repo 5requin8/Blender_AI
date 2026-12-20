@@ -58,8 +58,8 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 
 - **Blender:** 5.3
 - **Kapsam:** 40 yeni AI modelleme/UV/modifier işlemi ve 5 arayüz düzenlemesi
-- **Test yöntemi:** Gemini ile yorumlama, Execute AI Interpretation ve Blender arayüzünde görsel kontrol
-- **Rapor durumu:** 9 / 43 test kullanıcı tarafından başarılı olarak doğrulandı.
+- **Test yöntemi:** Birleşik Gemini yorumlama/çalıştırma butonu ve Blender arayüzünde görsel kontrol
+- **Rapor durumu:** 9 / 45 test kullanıcı tarafından başarılı olarak doğrulandı.
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
