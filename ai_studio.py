@@ -9,6 +9,9 @@ bl_info = {
     "category": "3D View",
 }
 
+ADDON_VERSION = ".".join(str(value) for value in bl_info["version"])
+LAST_UPDATE = "20.12.2026 15:17 TRT"
+
 import bpy
 import math
 import json
@@ -97,7 +100,7 @@ def add_ai_metadata(obj, object_type, prompt):
     obj["ai_type"] = object_type
     obj["ai_prompt"] = prompt
     obj["ai_engine"] = "3D AI STUDIO"
-    obj["ai_version"] = "1.29.0"
+    obj["ai_version"] = ADDON_VERSION
     obj["ai_author"] = "Yusuf KALDIR"
     obj["ai_created"] = datetime.now().isoformat()
 
@@ -635,7 +638,7 @@ def _rebuild_active_geometry(context, geometry_type):
 
         if obj.get("ai_generated", False):
             obj["ai_type"] = geometry_type
-            obj["ai_version"] = "1.29.0"
+            obj["ai_version"] = ADDON_VERSION
             obj["ai_author"] = "Yusuf KALDIR"
 
         if obj.get("ai_generated", False):
@@ -815,7 +818,12 @@ class AIStudioProperties(bpy.types.PropertyGroup):
         default=False
     )
 
-    # Collapsible editor sections. Both start closed to keep the panel compact.
+    # Collapsible editor sections. They start closed to keep the panel compact.
+    show_modeling_engine: bpy.props.BoolProperty(
+        name="Modeling Engine",
+        description="Expand or collapse the primitive modeling tools",
+        default=False
+    )
     show_model_settings: bpy.props.BoolProperty(
         name="Model Settings",
         description="Expand or collapse the settings used when creating new objects",
@@ -1737,35 +1745,34 @@ class AIStudioPanel(bpy.types.Panel):
         header.label(text="3D AI STUDIO", icon='MODIFIER')
         header.label(text="Modeling Engine: Ready", icon='CHECKMARK')
 
-        # Gemini yorumunu panelde göstermeden yürütme düğmesini üstte tut.
-        if settings.interpretation:
-            execute_box = layout.box()
-            execute_box.operator(
-                "ai_studio.execute_interpretation",
-                text="Execute AI Interpretation",
-                icon='PLAY'
-            )
+        # MODELING ENGINE - collapsible section, closed by default.
+        modeling_header = layout.box()
+        modeling_header.prop(
+            settings,
+            "show_modeling_engine",
+            text="MODELING ENGINE",
+            icon='TRIA_DOWN' if settings.show_modeling_engine else 'TRIA_RIGHT',
+            emboss=False
+        )
+        if settings.show_modeling_engine:
+            box = modeling_header.column(align=True)
+            row = box.row(align=True)
+            op = row.operator("ai_studio.create_primitive", text="Cube")
+            op.object_type = 'CUBE'
+            op = row.operator("ai_studio.create_primitive", text="Sphere")
+            op.object_type = 'SPHERE'
+            op = row.operator("ai_studio.create_primitive", text="Cylinder")
+            op.object_type = 'CYLINDER'
 
-        box = layout.box()
-        box.label(text="MODELING ENGINE", icon='MESH_CUBE')
-
-        row = box.row(align=True)
-        op = row.operator("ai_studio.create_primitive", text="Cube")
-        op.object_type = 'CUBE'
-        op = row.operator("ai_studio.create_primitive", text="Sphere")
-        op.object_type = 'SPHERE'
-        op = row.operator("ai_studio.create_primitive", text="Cylinder")
-        op.object_type = 'CYLINDER'
-
-        row = box.row(align=True)
-        op = row.operator("ai_studio.create_primitive", text="Cone")
-        op.object_type = 'CONE'
-        op = row.operator("ai_studio.create_primitive", text="Torus")
-        op.object_type = 'TORUS'
-        op = row.operator("ai_studio.create_primitive", text="Triangle")
-        op.object_type = 'TRIANGLE'
-        op = row.operator("ai_studio.create_primitive", text="Monkey")
-        op.object_type = 'MONKEY'
+            row = box.row(align=True)
+            op = row.operator("ai_studio.create_primitive", text="Cone")
+            op.object_type = 'CONE'
+            op = row.operator("ai_studio.create_primitive", text="Torus")
+            op.object_type = 'TORUS'
+            op = row.operator("ai_studio.create_primitive", text="Triangle")
+            op.object_type = 'TRIANGLE'
+            op = row.operator("ai_studio.create_primitive", text="Monkey")
+            op.object_type = 'MONKEY'
 
         # MODEL SETTINGS - collapsible section
         settings_header = layout.box()
@@ -1898,6 +1905,13 @@ class AIStudioPanel(bpy.types.Panel):
             text="Interpret with Gemini",
             icon='WORLD'
         )
+        execute_interpretation_row = row.row(align=True)
+        execute_interpretation_row.enabled = bool(settings.interpretation)
+        execute_interpretation_row.operator(
+            "ai_studio.execute_interpretation",
+            text="Execute AI Interpretation",
+            icon='PLAY'
+        )
         row.operator(
             "ai_studio.execute",
             text="Execute Command",
@@ -1938,7 +1952,7 @@ class AIStudioPanel(bpy.types.Panel):
         history_box.prop(
             settings,
             "show_version_history",
-            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.30.0",
+            text=f"LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | {ADDON_VERSION} | {LAST_UPDATE}",
             icon='TRIA_DOWN' if settings.show_version_history else 'TRIA_RIGHT',
             emboss=False
         )
@@ -1956,7 +1970,7 @@ class AIStudioPanel(bpy.types.Panel):
         credits.label(text="3D AI STUDIO Development")
 
         layout.separator()
-        layout.label(text="3D AI STUDIO | Version 1.30.0")
+        layout.label(text=f"3D AI STUDIO | Version {ADDON_VERSION} | Last Update: {LAST_UPDATE}")
 
 
 # ==================================================
