@@ -2,46 +2,47 @@
 
 Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklentisi.
 
-## 1.32.0 – Test ve Doğrulama Raporu
+## 1.33.0 – Test ve Doğrulama Raporu
 
 - **Blender:** 5.3
 - **İşletim sistemi:** Windows 11
 - **Yapay zekâ:** Google Gemini
 - **Test yöntemi:** Interpret with Gemini ve Execute AI Interpretation.
-- **Rapor durumu:** 10/10 AI komut testi ve 2/2 panel arayüz kontrolü başarılı.
+- **Rapor durumu:** 20 AI malzeme komutu için test planı hazırlandı; kullanıcı testleri bekleniyor.
 
-### A. Nesne hiyerarşisi ve modifier işlemleri
-
-| No. | Test başlığı | Uygulama / kontrol | Sonuç |
-|---:|---|---|---|
-| 1 | **Set Parent** | Bir nesneyi başka bir nesneye parent olarak bağlama; dünya konumunu koruma | Başarılı |
-| 2 | **Clear Parent** | Nesnenin parent bağlantısını kaldırma; dünya konumunu koruma | Başarılı |
-| 3 | **Add Modifier** | Seçili nesneye desteklenen modifier türlerinden birini ekleme | Başarılı |
-| 4 | **Apply Modifier** | Adı belirtilen veya son eklenen modifier'ı uygulama | Başarılı |
-| 5 | **Remove Modifier** | Adı belirtilen veya son eklenen modifier'ı kaldırma | Başarılı |
-| 6 | **Set Modifier Property** | Desteklenen modifier ayarlarından birinin değerini değiştirme | Başarılı |
-
-### B. Görünürlük ve koleksiyon işlemleri
+### A. Malzeme oluşturma ve atama işlemleri
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
-| 7 | **Set Viewport Visibility** | Nesnenin viewport görünürlüğünü true/false ile değiştirme | Başarılı |
-| 8 | **Set Render Visibility** | Nesnenin render görünürlüğünü true/false ile değiştirme | Başarılı |
-| 9 | **Rename Collection** | Var olan koleksiyonun adını değiştirme | Başarılı |
-| 10 | **Delete Collection** | Yalnızca boş koleksiyonu silme; dolu koleksiyonun korunmasını doğrulama | Başarılı |
+| 1 | **Create Material** | Yeni isimle node tabanlı malzeme oluşturma | Bekliyor |
+| 2 | **Assign Material** | Belirtilen malzemeyi hedef Mesh nesnesine atama | Bekliyor |
+| 3 | **Remove Material Slot** | Belirtilen veya son malzeme yuvasını kaldırma | Bekliyor |
+| 4 | **Rename Material** | Var olan malzemenin adını değiştirme | Bekliyor |
+| 5 | **Set Base Color** | Principled BSDF ana rengini RGBA değerleriyle değiştirme | Bekliyor |
+| 6 | **Set Metallic** | Metalik değerini 0–1 aralığında ayarlama | Bekliyor |
+| 7 | **Set Roughness** | Pürüzlülük değerini 0–1 aralığında ayarlama | Bekliyor |
+| 8 | **Set Emission Color** | Principled BSDF emisyon rengini ayarlama | Bekliyor |
+| 9 | **Set Emission Strength** | Emisyon gücünü sıfır veya pozitif değerle ayarlama | Bekliyor |
+| 10 | **List Materials** | Blender veri tabanındaki malzemeleri listeleme | Bekliyor |
 
-### C. Panel arayüzü
+### B. Gelişmiş malzeme yönetimi ve yüzey ayarları
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
-| 11 | **Panel Header Removal** | Üstteki “3D AI STUDIO” ve “Modeling Engine: Ready” satırlarının görünmediğini kontrol etme | Başarılı |
-| 12 | **Developer Information** | Bölümde yalnızca “Developer: Yusuf KALDIR” satırının bulunduğunu kontrol etme | Başarılı |
+| 11 | **Duplicate Material** | Kaynak malzemeyi yeni adla çoğaltma | Bekliyor |
+| 12 | **Delete Material** | Belirtilen malzemeyi veri tabanından ve bağlı yuvalardan kaldırma | Bekliyor |
+| 13 | **Copy Material to Selected Objects** | Hedef nesnenin aktif malzemesini diğer seçili Mesh nesnelerine ekleme | Bekliyor |
+| 14 | **Set Subsurface Weight** | Yüzey altı saçılma ağırlığını 0–1 aralığında ayarlama | Bekliyor |
+| 15 | **Set Subsurface Radius** | Yüzey altı saçılma RGB yarıçapını ayarlama | Bekliyor |
+| 16 | **Set Transmission Weight** | Işık geçirgenliğini 0–1 aralığında ayarlama | Bekliyor |
+| 17 | **Set Coat Weight** | Üst kaplama ağırlığını 0–1 aralığında ayarlama | Bekliyor |
+| 18 | **Set Coat Roughness** | Üst kaplama pürüzlülüğünü 0–1 aralığında ayarlama | Bekliyor |
+| 19 | **Set IOR** | Kırılma indisini sıfırdan büyük değerle ayarlama | Bekliyor |
+| 20 | **Set Viewport Display Color** | Malzemenin viewport görüntüleme rengini RGBA ile ayarlama | Bekliyor |
 
 ## Test özeti
 
-- 1.32.0 sürümünde 10 yeni AI komut işlemi ve 2 panel arayüz düzenlemesi bulunmaktadır.
-- 10/10 AI komut testi kullanıcı tarafından başarılı olarak doğrulandı: Set Parent, Clear Parent, Add Modifier, Apply Modifier, Remove Modifier, Set Modifier Property, Set Viewport Visibility, Set Render Visibility, Rename Collection ve Delete Collection.
-- 2/2 panel arayüz kontrolü kullanıcı tarafından başarılı olarak doğrulandı: Panel Header Removal ve Developer Information.
+- 1.33.0 sürümüne 20 yeni AI malzeme işlemi eklendi.
+- 20 testin tamamı kullanıcı tarafından Blender 5.3 üzerinde doğrulanmayı bekliyor.
+- Test sonuçları geldikçe yalnızca doğrulanan sonuçlar güncellenecek.
 - Önceki sürümlerin testleri bu rapora tekrar eklenmemiştir.
-
----

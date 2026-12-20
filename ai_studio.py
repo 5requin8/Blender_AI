@@ -2,15 +2,15 @@ bl_info = {
     "name": "3D AI STUDIO",
     "author": "Yusuf KALDIR",
     "maintainer": "Yusuf KALDIR",
-    "version": (1, 32, 0),
+    "version": (1, 33, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > 3D AI",
-    "description": "1.32.0 Update / Güncelleme:\n• Added ten hierarchy, modifier, visibility and collection operations to the Gemini AI command engine / Gemini AI komut motoruna hiyerarşi, modifier, görünürlük ve koleksiyon işlemleri eklendi",
+    "description": "1.33.0 Update / Güncelleme:\n• Added twenty AI material creation, assignment, editing and management operations / Yirmi AI malzeme oluşturma, atama, düzenleme ve yönetim işlemi eklendi",
     "category": "3D View",
 }
 
 ADDON_VERSION = ".".join(str(value) for value in bl_info["version"])
-LAST_UPDATE = "20.12.2026 16:02 TRT"
+LAST_UPDATE = "20.12.2026 16:05 TRT"
 
 import bpy
 import math
@@ -1263,6 +1263,27 @@ Desteklenen action değerleri:
 - set_render_visibility: render görünürlüğünü ayarlama
 - rename_collection: koleksiyon adını değiştirme
 - delete_collection: boş koleksiyonu silme
+- create_material: yeni malzeme oluşturma
+- assign_material: malzemeyi hedef nesneye atama
+- remove_material_slot: hedef nesneden malzeme yuvası kaldırma
+- rename_material: malzeme adını değiştirme
+- set_base_color: Principled BSDF ana rengini ayarlama
+- set_metallic: metalik değerini ayarlama
+- set_roughness: pürüzlülük değerini ayarlama
+- set_emission_color: emisyon rengini ayarlama
+- set_emission_strength: emisyon gücünü ayarlama
+- list_materials: sahnedeki malzemeleri listeleme
+- duplicate_material: malzemeyi çoğaltma
+- delete_material: malzemeyi silme
+- copy_material_to_selected_objects: hedef nesnenin malzemesini seçili Mesh nesnelerine kopyalama
+- set_subsurface_weight: yüzey altı saçılma ağırlığını ayarlama
+- set_subsurface_radius: yüzey altı saçılma yarıçapını ayarlama
+- set_transmission_weight: ışık geçirgenliğini ayarlama
+- set_coat_weight: üst kaplama ağırlığını ayarlama
+- set_coat_roughness: üst kaplama pürüzlülüğünü ayarlama
+- set_ior: kırılma indisini ayarlama
+- set_viewport_display_color: viewport malzeme rengini ayarlama
+Malzeme işlemlerinde material_name alanını kullan. Yeni malzeme oluşturma için material_name yeni ad, duplicate_material için material_name kaynak ve new_name kopya adı, rename_material için material_name mevcut ad ve new_name yeni ad olmalıdır. assign_material için material_name belirtilmelidir. Malzeme rengi ve viewport rengi material_color alanında [R,G,B,A] biçiminde 0-1 aralığında dört sayı olmalıdır. metallic, roughness, emission_strength, subsurface_weight, transmission_weight, coat_weight, coat_roughness ve ior alanları sayısal olmalıdır. remove_material_slot için material_slot_index belirtilirse sıfır tabanlı yuvayı kaldırır, null ise son yuvayı kaldırır. set_* malzeme ayarlarında material_name belirtilmezse hedef nesnenin aktif malzemesi kullanılır. delete_material yalnızca belirtilen malzemeyi datablock'tan kaldırır. copy_material_to_selected_objects hedef nesnenin ilk malzemesini seçili Mesh nesnelerine ekler.
 set_parent için parent_object alanına üst nesnenin tam adını yaz. clear_parent için hedef nesne yeterlidir.
 add_modifier için modifier_type alanını desteklenen türlerden seç: BEVEL, SUBSURF, SOLIDIFY, ARRAY, MIRROR, BOOLEAN, DECIMATE, REMESH, WIREFRAME.
 apply_modifier ve remove_modifier için modifier_name belirtilebilir; belirtilmezse son modifier kullanılır.
@@ -1278,7 +1299,7 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
 
 Çıktı TAM OLARAK şu JSON alanlarını içermeli:
 {
-  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|join|separate|shade_smooth|apply_transform|reset_transform|set_origin|mirror|set_dimensions|move_to_collection|create_collection|set_parent|clear_parent|add_modifier|apply_modifier|remove_modifier|set_modifier_property|set_viewport_visibility|set_render_visibility|rename_collection|delete_collection|unknown",
+  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|join|separate|shade_smooth|apply_transform|reset_transform|set_origin|mirror|set_dimensions|move_to_collection|create_collection|set_parent|clear_parent|add_modifier|apply_modifier|remove_modifier|set_modifier_property|set_viewport_visibility|set_render_visibility|rename_collection|delete_collection|create_material|assign_material|remove_material_slot|rename_material|set_base_color|set_metallic|set_roughness|set_emission_color|set_emission_strength|list_materials|duplicate_material|delete_material|copy_material_to_selected_objects|set_subsurface_weight|set_subsurface_radius|set_transmission_weight|set_coat_weight|set_coat_roughness|set_ior|set_viewport_display_color|unknown",
   "target": "ACTIVE_OBJECT|NAMED_OBJECT|NONE",
   "target_object": "... veya null",
   "object_type": "CUBE|SPHERE|CYLINDER|CONE|TORUS|TRIANGLE|MONKEY veya null",
@@ -1296,6 +1317,18 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
   "modifier_name": "Modifier adı veya null",
   "modifier_property": "Modifier ayar özelliği veya null",
   "modifier_value": "Sayı, metin veya boolean değer veya null",
+  "material_name": "Malzeme adı veya null",
+  "material_color": [0.8, 0.8, 0.8, 1.0],
+  "metallic": 0.0,
+  "roughness": 0.5,
+  "emission_strength": 0.0,
+  "subsurface_weight": 0.0,
+  "subsurface_radius": [1.0, 0.2, 0.1],
+  "transmission_weight": 0.0,
+  "coat_weight": 0.0,
+  "coat_roughness": 0.03,
+  "ior": 1.45,
+  "material_slot_index": null,
   "visible": true,
   "apply_location": true,
   "apply_rotation": true,
@@ -1340,7 +1373,7 @@ Kullanıcı komutu:
             if not required.issubset(data.keys()):
                 raise ValueError("Gemini JSON alanları eksik.")
 
-            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "join", "separate", "shade_smooth", "apply_transform", "reset_transform", "set_origin", "mirror", "set_dimensions", "move_to_collection", "create_collection", "set_parent", "clear_parent", "add_modifier", "apply_modifier", "remove_modifier", "set_modifier_property", "set_viewport_visibility", "set_render_visibility", "rename_collection", "delete_collection", "unknown"}
+            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "join", "separate", "shade_smooth", "apply_transform", "reset_transform", "set_origin", "mirror", "set_dimensions", "move_to_collection", "create_collection", "set_parent", "clear_parent", "add_modifier", "apply_modifier", "remove_modifier", "set_modifier_property", "set_viewport_visibility", "set_render_visibility", "rename_collection", "delete_collection", "create_material", "assign_material", "remove_material_slot", "rename_material", "set_base_color", "set_metallic", "set_roughness", "set_emission_color", "set_emission_strength", "list_materials", "duplicate_material", "delete_material", "copy_material_to_selected_objects", "set_subsurface_weight", "set_subsurface_radius", "set_transmission_weight", "set_coat_weight", "set_coat_roughness", "set_ior", "set_viewport_display_color", "unknown"}
             if data["action"] not in allowed_actions:
                 raise ValueError("Geçersiz action değeri: " + str(data["action"]))
             if not isinstance(data["confidence"], (int, float)):
@@ -1846,6 +1879,163 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                 bpy.data.collections.remove(collection)
                 result = collection_name.strip() + " koleksiyonu silindi."
 
+            elif action == "create_material":
+                material_name = data.get("material_name")
+                if not isinstance(material_name, str) or not material_name.strip():
+                    raise ValueError("Yeni malzeme adı belirtilmelidir.")
+                clean_name = material_name.strip()[:63]
+                if bpy.data.materials.get(clean_name) is not None:
+                    raise ValueError("Bu isimde malzeme zaten var: " + clean_name)
+                material = bpy.data.materials.new(name=clean_name)
+                material.use_nodes = True
+                result = "Malzeme oluşturuldu: " + material.name
+
+            elif action == "assign_material":
+                obj = resolve_target()
+                material_name = data.get("material_name")
+                material = bpy.data.materials.get(material_name.strip()) if isinstance(material_name, str) and material_name.strip() else None
+                if material is None:
+                    raise ValueError("Atanacak malzeme bulunamadı.")
+                if len(obj.data.materials):
+                    obj.data.materials[0] = material
+                else:
+                    obj.data.materials.append(material)
+                result = material.name + " malzemesi " + obj.name + " nesnesine atandı."
+
+            elif action == "remove_material_slot":
+                obj = resolve_target()
+                if not len(obj.material_slots):
+                    raise ValueError("Hedef nesnede kaldırılacak malzeme yuvası yok.")
+                slot_index = data.get("material_slot_index")
+                if slot_index is None:
+                    slot_index = len(obj.material_slots) - 1
+                if isinstance(slot_index, bool) or not isinstance(slot_index, int) or slot_index < 0 or slot_index >= len(obj.material_slots):
+                    raise ValueError("material_slot_index geçerli, sıfır tabanlı bir yuva indeksi olmalıdır.")
+                obj.data.materials.pop(index=slot_index)
+                result = obj.name + " nesnesinden " + str(slot_index) + " numaralı malzeme yuvası kaldırıldı."
+
+            elif action == "rename_material":
+                material_name = data.get("material_name")
+                new_name = data.get("new_name")
+                material = bpy.data.materials.get(material_name.strip()) if isinstance(material_name, str) and material_name.strip() else None
+                if material is None:
+                    raise ValueError("Yeniden adlandırılacak malzeme bulunamadı.")
+                if not isinstance(new_name, str) or not new_name.strip():
+                    raise ValueError("Yeni malzeme adı belirtilmelidir.")
+                material.name = new_name.strip()[:63]
+                result = "Malzeme adı " + material.name + " olarak değiştirildi."
+
+            elif action in {"set_base_color", "set_metallic", "set_roughness", "set_emission_color", "set_emission_strength", "set_subsurface_weight", "set_subsurface_radius", "set_transmission_weight", "set_coat_weight", "set_coat_roughness", "set_ior"}:
+                material_name = data.get("material_name")
+                if isinstance(material_name, str) and material_name.strip():
+                    material = bpy.data.materials.get(material_name.strip())
+                else:
+                    obj = resolve_target()
+                    material = obj.active_material
+                if material is None:
+                    raise ValueError("Düzenlenecek malzeme bulunamadı. material_name belirtin veya hedef nesneye malzeme atayın.")
+                material.use_nodes = True
+                nodes = material.node_tree.nodes
+                principled = next((node for node in nodes if node.type == 'BSDF_PRINCIPLED'), None)
+                if principled is None:
+                    raise ValueError("Malzemede Principled BSDF düğümü bulunamadı.")
+                socket_map = {
+                    "set_base_color": ("Base Color", "material_color", "color"),
+                    "set_metallic": ("Metallic", "metallic", "scalar"),
+                    "set_roughness": ("Roughness", "roughness", "scalar"),
+                    "set_emission_color": ("Emission Color", "material_color", "color"),
+                    "set_emission_strength": ("Emission Strength", "emission_strength", "scalar"),
+                    "set_subsurface_weight": ("Subsurface Weight", "subsurface_weight", "scalar"),
+                    "set_subsurface_radius": ("Subsurface Radius", "subsurface_radius", "vector"),
+                    "set_transmission_weight": ("Transmission Weight", "transmission_weight", "scalar"),
+                    "set_coat_weight": ("Coat Weight", "coat_weight", "scalar"),
+                    "set_coat_roughness": ("Coat Roughness", "coat_roughness", "scalar"),
+                    "set_ior": ("IOR", "ior", "scalar")
+                }
+                socket_name, field_name, value_type = socket_map[action]
+                socket = principled.inputs.get(socket_name)
+                if socket is None:
+                    raise ValueError("Bu Blender sürümünde desteklenen socket bulunamadı: " + socket_name)
+                value = data.get(field_name)
+                if value_type == "color":
+                    if not isinstance(value, (list, tuple)) or len(value) != 4 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)) and 0.0 <= float(v) <= 1.0 for v in value):
+                        raise ValueError(field_name + " [R,G,B,A] biçiminde 0-1 aralığında dört sayı olmalıdır.")
+                    socket.default_value = tuple(float(v) for v in value)
+                elif value_type == "vector":
+                    if not isinstance(value, (list, tuple)) or len(value) != 3 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)) and float(v) >= 0.0 for v in value):
+                        raise ValueError(field_name + " sıfır veya pozitif üç sayıdan oluşmalıdır.")
+                    socket.default_value = tuple(float(v) for v in value)
+                else:
+                    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(float(value)):
+                        raise ValueError(field_name + " sayısal ve sonlu bir değer olmalıdır.")
+                    numeric = float(value)
+                    if field_name == "ior":
+                        if numeric <= 0.0: raise ValueError("IOR sıfırdan büyük olmalıdır.")
+                    elif field_name == "emission_strength":
+                        if numeric < 0.0: raise ValueError("Emission Strength negatif olamaz.")
+                    elif not 0.0 <= numeric <= 1.0:
+                        raise ValueError(field_name + " 0 ile 1 arasında olmalıdır.")
+                    socket.default_value = numeric
+                result = material.name + " malzemesinin " + socket_name + " değeri güncellendi."
+
+            elif action == "set_viewport_display_color":
+                material_name = data.get("material_name")
+                material = bpy.data.materials.get(material_name.strip()) if isinstance(material_name, str) and material_name.strip() else None
+                if material is None:
+                    obj = resolve_target()
+                    material = obj.active_material
+                if material is None:
+                    raise ValueError("Viewport rengi için malzeme bulunamadı.")
+                color = data.get("material_color")
+                if not isinstance(color, (list, tuple)) or len(color) != 4 or not all(isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(float(v)) and 0.0 <= float(v) <= 1.0 for v in color):
+                    raise ValueError("material_color [R,G,B,A] biçiminde 0-1 aralığında dört sayı olmalıdır.")
+                material.diffuse_color = tuple(float(v) for v in color)
+                result = material.name + " malzemesinin viewport rengi değiştirildi."
+
+            elif action == "list_materials":
+                names = sorted(material.name for material in bpy.data.materials)
+                result = "Sahne malzemeleri: " + (", ".join(names) if names else "Malzeme bulunmuyor.")
+
+            elif action == "duplicate_material":
+                source_name = data.get("material_name")
+                new_name = data.get("new_name")
+                source = bpy.data.materials.get(source_name.strip()) if isinstance(source_name, str) and source_name.strip() else None
+                if source is None:
+                    raise ValueError("Çoğaltılacak kaynak malzeme bulunamadı.")
+                if not isinstance(new_name, str) or not new_name.strip():
+                    raise ValueError("Kopya için yeni malzeme adı belirtilmelidir.")
+                if bpy.data.materials.get(new_name.strip()) is not None:
+                    raise ValueError("Bu isimde malzeme zaten var.")
+                duplicate = source.copy()
+                duplicate.name = new_name.strip()[:63]
+                result = source.name + " malzemesi " + duplicate.name + " adıyla çoğaltıldı."
+
+            elif action == "delete_material":
+                material_name = data.get("material_name")
+                material = bpy.data.materials.get(material_name.strip()) if isinstance(material_name, str) and material_name.strip() else None
+                if material is None:
+                    raise ValueError("Silinecek malzeme bulunamadı.")
+                deleted_name = material.name
+                bpy.data.materials.remove(material, do_unlink=True)
+                result = deleted_name + " malzemesi silindi ve bağlı yuvalardan kaldırıldı."
+
+            elif action == "copy_material_to_selected_objects":
+                obj = resolve_target()
+                source_material = obj.active_material
+                if source_material is None:
+                    raise ValueError("Hedef nesnenin aktif malzemesi yok.")
+                selected_meshes = [item for item in context.selected_objects if item.type == 'MESH']
+                if not selected_meshes:
+                    raise ValueError("Kopyalama için seçili Mesh nesnesi bulunamadı.")
+                copied = 0
+                for selected_obj in selected_meshes:
+                    if selected_obj == obj:
+                        continue
+                    if source_material.name not in [slot.material.name for slot in selected_obj.material_slots if slot.material]:
+                        selected_obj.data.materials.append(source_material)
+                    copied += 1
+                result = source_material.name + " malzemesi " + str(copied) + " seçili Mesh nesnesine kopyalandı."
+
             else:
                 raise ValueError("Desteklenmeyen veya belirsiz AI komutu: " + action)
 
@@ -2219,10 +2409,10 @@ class AIStudioPanel(bpy.types.Panel):
         if settings.show_version_history:
             history_col = history_box.column(align=True)
             history_col.label(text="TÜRKÇE")
-            history_col.label(text="• Gemini AI komut motoruna yeni nesne ve sahne işlemleri eklendi.")
+            history_col.label(text="• Gemini AI malzeme motoruna 20 yeni malzeme işlemi eklendi.")
             history_col.separator()
             history_col.label(text="ENGLISH")
-            history_col.label(text="• Added new object and scene operations to the Gemini AI command engine.")
+            history_col.label(text="• Added 20 material operations to the Gemini AI material engine.")
 
         credits = layout.box()
         credits.label(text="DEVELOPER INFORMATION", icon='INFO')
