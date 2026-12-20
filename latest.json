@@ -1,22 +1,18 @@
 {
-  "version": "1.32.0",
+  "version": "1.33.0",
   "download_url": "https://raw.githubusercontent.com/5requin8/Blender_AI/main/ai_studio.py",
   "release_notes": {
     "tr": [
-      "Nesneler arasında parent ilişkisi kurma ve parent bağlantısını kaldırma işlemleri eklendi.",
-      "Nesneye modifier ekleme, uygulama ve kaldırma işlemleri eklendi.",
-      "Desteklenen modifier özelliklerini değiştirme işlemi eklendi.",
-      "Nesnenin viewport ve render görünürlüğünü ayrı ayrı ayarlama işlemleri eklendi.",
-      "Koleksiyon adını değiştirme ve boş koleksiyonu silme işlemleri eklendi.",
-      "Ana paneldeki üst başlık kaldırıldı; Developer Information alanı yalnızca Developer: Yusuf KALDIR bilgisini gösterir."
+      "Yeni node tabanlı malzeme oluşturma, nesneye atama, yuva kaldırma ve yeniden adlandırma komutları eklendi.",
+      "Principled BSDF ana renk, metalik, pürüzlülük, emisyon, yüzey altı saçılma, geçirgenlik ve kaplama ayarları eklendi.",
+      "Malzeme listeleme, çoğaltma, silme ve seçili nesnelere kopyalama komutları eklendi.",
+      "Malzeme IOR ve viewport görüntüleme rengi ayarlama komutları eklendi."
     ],
     "en": [
-      "Added parent assignment and parent clearing between objects.",
-      "Added modifier add, apply and remove operations.",
-      "Added editing of supported modifier properties.",
-      "Added separate viewport and render visibility controls.",
-      "Added collection rename and empty-collection deletion operations.",
-      "Removed the main panel's top header; Developer Information now shows only Developer: Yusuf KALDIR."
+      "Added commands to create node-based materials, assign them to objects, remove slots and rename materials.",
+      "Added Principled BSDF base color, metallic, roughness, emission, subsurface, transmission and coat controls.",
+      "Added commands to list, duplicate, delete and copy materials to selected objects.",
+      "Added material IOR and viewport display color controls."
     ]
   }
 }
