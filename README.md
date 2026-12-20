@@ -15,7 +15,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
 | 1 | **Set Parent** | Bir nesneyi başka bir nesneye parent olarak bağlama; dünya konumunu koruma | Test bekliyor |
-| 2 | **Clear Parent** | Nesnenin parent bağlantısını kaldırma; dünya konumunu koruma | Test bekliyor |
+| 2 | **Clear Parent** | Nesnenin parent bağlantısını kaldırma; dünya konumunu koruma | Başarılı |
 | 3 | **Add Modifier** | Seçili nesneye desteklenen modifier türlerinden birini ekleme | Test bekliyor |
 | 4 | **Apply Modifier** | Adı belirtilen veya son eklenen modifier'ı uygulama | Test bekliyor |
 | 5 | **Remove Modifier** | Adı belirtilen veya son eklenen modifier'ı kaldırma | Test bekliyor |
@@ -40,7 +40,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 ## Test özeti
 
 - 1.32.0 sürümünde 10 yeni AI komut işlemi ve 2 panel arayüz düzenlemesi bulunmaktadır.
-- Blender içi test sonuçları kullanıcı tarafından doğrulandıktan sonra bu rapor güncellenecektir.
+- 1/10 AI komut testi kullanıcı tarafından başarılı olarak doğrulandı (Set Parent).\n- Clear Parent testi de kullanıcı tarafından başarılı olarak doğrulandı.\n- Kalan testler henüz bekliyor.
 - Önceki sürümlerin testleri bu rapora tekrar eklenmemiştir.
 
 ---
