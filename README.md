@@ -59,7 +59,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 - **Blender:** 5.3
 - **Kapsam:** 40 yeni AI modelleme/UV/modifier işlemi ve 5 arayüz düzenlemesi
 - **Test yöntemi:** Birleşik Gemini yorumlama/çalıştırma butonu ve Blender arayüzünde görsel kontrol
-- **Rapor durumu:** 9 / 45 test kullanıcı tarafından başarılı olarak doğrulandı.
+- **Rapor durumu:** 11 / 45 test kullanıcı tarafından başarılı olarak doğrulandı.
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
@@ -106,8 +106,8 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | 41 | **Son sürüm bilgisi alanını kaldırma** | LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ alanının panelde bulunmadığını doğrulama | Bekliyor |
 | 42 | **Saat bilgisinden TRT ibaresini kaldırma** | Son güncelleme saatinin yanında TRT yazmadığını doğrulama | Bekliyor |
 | 43 | **Komut giriş alanını genişletme** | COMMAND INPUT alanının yaklaşık iki satır daha yüksek olduğunu doğrulama | Bekliyor |
-| 44 | **Gemini yorumlama ve çalıştırma butonlarını birleştirme** | Tek butona basıldığında komutun Gemini ile yorumlanıp otomatik çalıştırılması | Bekliyor |
-| 45 | **Execute Command butonunu kaldırma** | COMMAND INPUT alanında ayrı Execute Command butonunun bulunmadığını doğrulama | Bekliyor |
+| 44 | **Gemini yorumlama ve çalıştırma butonlarını birleştirme** | Tek butona basıldığında komutun Gemini ile yorumlanıp otomatik çalıştırılması | Başarılı |
+| 45 | **Execute Command butonunu kaldırma** | COMMAND INPUT alanında ayrı Execute Command butonunun bulunmadığını doğrulama | Başarılı |
 
 ## 1.34.0 test özeti
 
