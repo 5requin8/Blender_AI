@@ -57,7 +57,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | Eklentinin açılması | Blender 5.3 üzerinde 3D AI STUDIO panelinin açılması ve sürümün 1.34.0 görünmesi | Başarılı |
 
 - **Blender:** 5.3
-- **Kapsam:** 40 yeni AI modelleme/UV/modifier işlemi ve 3 arayüz düzenlemesi
+- **Kapsam:** 40 yeni AI modelleme/UV/modifier işlemi ve 5 arayüz düzenlemesi
 - **Test yöntemi:** Gemini ile yorumlama, Execute AI Interpretation ve Blender arayüzünde görsel kontrol
 - **Rapor durumu:** 9 / 43 test kullanıcı tarafından başarılı olarak doğrulandı.
 
@@ -106,10 +106,12 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | 41 | **Son sürüm bilgisi alanını kaldırma** | LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ alanının panelde bulunmadığını doğrulama | Bekliyor |
 | 42 | **Saat bilgisinden TRT ibaresini kaldırma** | Son güncelleme saatinin yanında TRT yazmadığını doğrulama | Bekliyor |
 | 43 | **Komut giriş alanını genişletme** | COMMAND INPUT alanının yaklaşık iki satır daha yüksek olduğunu doğrulama | Bekliyor |
+| 44 | **Gemini yorumlama ve çalıştırma butonlarını birleştirme** | Tek butona basıldığında komutun Gemini ile yorumlanıp otomatik çalıştırılması | Bekliyor |
+| 45 | **Execute Command butonunu kaldırma** | COMMAND INPUT alanında ayrı Execute Command butonunun bulunmadığını doğrulama | Bekliyor |
 
 ## 1.34.0 test özeti
 
-- 40 yeni AI işlem kapsamı ve üç arayüz düzenlemesi geliştirme dalına eklendi.
+- 40 yeni AI işlem kapsamı ve beş arayüz düzenlemesi geliştirme dalına eklendi.
 - Hiçbir test sonucu önceden başarılı olarak işaretlenmedi.
 - Yalnızca kullanıcı tarafından Blender 5.3 üzerinde doğrulanan testler **Başarılı** olarak güncellenecektir.
 - Güncelleme, 43 testin tamamı doğrulanmadan kararlı sürüme yayınlanmayacaktır.
