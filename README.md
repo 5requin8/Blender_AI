@@ -59,12 +59,12 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 - **Blender:** 5.3
 - **Kapsam:** 40 yeni AI modelleme/UV/modifier işlemi ve 3 arayüz düzenlemesi
 - **Test yöntemi:** Gemini ile yorumlama, Execute AI Interpretation ve Blender arayüzünde görsel kontrol
-- **Rapor durumu:** 0/43 test kullanıcı tarafından başarılı olarak doğrulandı. Tüm testler bekliyor.
+- **Rapor durumu:** 2/43 test kullanıcı tarafından başarılı olarak doğrulandı.
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
 | 1 | **Extrude Mesh** | AI'nın Object Mode'dan Edit Mode'a geçerek üst yüzeyi otomatik seçmesi ve Z yönünde uzatması | Başarılı |
-| 2 | **Inset Faces** | Seçili yüzlere inset uygulama | Bekliyor |
+| 2 | **Inset Faces** | AI'nın Object Mode'dan Edit Mode'a geçerek üst yüzeyi otomatik seçmesi ve 0.3 birim inset uygulaması | Başarılı |
 | 3 | **Bevel Geometry** | Seçili kenarlara segmentli geometrik bevel uygulama | Bekliyor |
 | 4 | **Subdivide Mesh** | Seçili geometriyi belirtilen kesim sayısıyla bölme | Bekliyor |
 | 5 | **Loop Cut** | Seçili kenar halkasına loop cut ekleme | Bekliyor |
