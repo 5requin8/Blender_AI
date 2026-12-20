@@ -8,7 +8,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 - **İşletim sistemi:** Windows 11
 - **Yapay zekâ:** Google Gemini
 - **Test yöntemi:** Interpret with Gemini ve Execute AI Interpretation.
-- **Rapor durumu:** Blender içi kullanıcı testleri devam ediyor; 10/10 AI komut testi başarılı.
+- **Rapor durumu:** 10/10 AI komut testi başarılı; 1/2 panel arayüz kontrolü başarılı.
 
 ### A. Nesne hiyerarşisi ve modifier işlemleri
 
@@ -34,14 +34,14 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
-| 11 | **Panel Header Removal** | Üstteki “3D AI STUDIO” ve “Modeling Engine: Ready” satırlarının görünmediğini kontrol etme | Test bekliyor |
+| 11 | **Panel Header Removal** | Üstteki “3D AI STUDIO” ve “Modeling Engine: Ready” satırlarının görünmediğini kontrol etme | Başarılı |
 | 12 | **Developer Information** | Bölümde yalnızca “Developer: Yusuf KALDIR” satırının bulunduğunu kontrol etme | Test bekliyor |
 
 ## Test özeti
 
 - 1.32.0 sürümünde 10 yeni AI komut işlemi ve 2 panel arayüz düzenlemesi bulunmaktadır.
 - 10/10 AI komut testi kullanıcı tarafından başarılı olarak doğrulandı: Set Parent, Clear Parent, Add Modifier, Apply Modifier, Remove Modifier, Set Modifier Property, Set Viewport Visibility, Set Render Visibility, Rename Collection ve Delete Collection.
-- 2 panel arayüz kontrolü henüz bekliyor.
+- Panel arayüz kontrollerinden 1/2'si başarılı olarak doğrulandı; Developer Information kontrolü bekliyor.
 - Önceki sürümlerin testleri bu rapora tekrar eklenmemiştir.
 
 ---
