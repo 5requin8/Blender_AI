@@ -1328,7 +1328,7 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
   "coat_weight": 0.0,
   "coat_roughness": 0.03,
   "ior": 1.45,
-  "material_slot_index": 0,
+  "material_slot_index": null,
   "visible": true,
   "apply_location": true,
   "apply_rotation": true,
