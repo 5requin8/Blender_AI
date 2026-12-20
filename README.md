@@ -14,11 +14,11 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
-| 1 | **Set Parent** | Bir nesneyi başka bir nesneye parent olarak bağlama; dünya konumunu koruma | Test bekliyor |
+| 1 | **Set Parent** | Bir nesneyi başka bir nesneye parent olarak bağlama; dünya konumunu koruma | Başarılı |
 | 2 | **Clear Parent** | Nesnenin parent bağlantısını kaldırma; dünya konumunu koruma | Başarılı |
 | 3 | **Add Modifier** | Seçili nesneye desteklenen modifier türlerinden birini ekleme | Başarılı |
 | 4 | **Apply Modifier** | Adı belirtilen veya son eklenen modifier'ı uygulama | Başarılı |
-| 5 | **Remove Modifier** | Adı belirtilen veya son eklenen modifier'ı kaldırma | Test bekliyor |
+| 5 | **Remove Modifier** | Adı belirtilen veya son eklenen modifier'ı kaldırma | Başarılı |
 | 6 | **Set Modifier Property** | Desteklenen modifier ayarlarından birinin değerini değiştirme | Test bekliyor |
 
 ### B. Görünürlük ve koleksiyon işlemleri
