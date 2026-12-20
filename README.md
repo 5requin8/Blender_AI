@@ -50,6 +50,12 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 
 ## 1.34.0 – Büyük Güncelleme Test Planı
 
+### Kurulum ön kontrolü
+
+| Kontrol | Uygulama / kontrol | Sonuç |
+|---|---|---|
+| Eklentinin açılması | Blender 5.3 üzerinde 3D AI STUDIO panelinin açılması ve sürümün 1.34.0 görünmesi | Başarılı |
+
 - **Blender:** 5.3
 - **Kapsam:** 40 yeni AI modelleme/UV/modifier işlemi ve 3 arayüz düzenlemesi
 - **Test yöntemi:** Gemini ile yorumlama, Execute AI Interpretation ve Blender arayüzünde görsel kontrol
