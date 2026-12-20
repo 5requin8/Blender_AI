@@ -1277,6 +1277,7 @@ Desteklenen action değerleri:
 - set_coat_roughness: üst kaplama pürüzlülüğünü ayarlama
 - set_ior: kırılma indisini ayarlama
 - set_viewport_display_color: viewport malzeme rengini ayarlama
+Mesh modelleme komutlarında cuts, segments, amount, thickness ve depth parametrelerini ilgili işleme göre kullan. knife_cut ve bisect_mesh için plane_co ve plane_no üçer sayısal değer içermelidir. UV işlemlerinde uv_margin kullanılır. Seam ve Sharp işlemleri seçili kenarlara uygulanır; Edge Crease, Vertex Crease ve Bevel Weight için weight 0-1 aralığında olmalıdır. Modifier türleri arasında EDGE_SPLIT, WELD, WEIGHTED_NORMAL, CORRECTIVE_SMOOTH ve LAPLACIANSMOOTH desteklenir.
 Malzeme işlemlerinde material_name alanını kullan. Yeni malzeme oluşturma için material_name yeni ad, duplicate_material için material_name kaynak ve new_name kopya adı, rename_material için material_name mevcut ad ve new_name yeni ad olmalıdır. assign_material için material_name belirtilmelidir. Malzeme rengi ve viewport rengi material_color alanında [R,G,B,A] biçiminde 0-1 aralığında dört sayı olmalıdır. metallic, roughness, emission_strength, subsurface_weight, transmission_weight, coat_weight, coat_roughness ve ior alanları sayısal olmalıdır. remove_material_slot için material_slot_index belirtilirse sıfır tabanlı yuvayı kaldırır, null ise son yuvayı kaldırır. set_* malzeme ayarlarında material_name belirtilmezse hedef nesnenin aktif malzemesi kullanılır. delete_material yalnızca belirtilen malzemeyi datablock'tan kaldırır. copy_material_to_selected_objects hedef nesnenin ilk malzemesini seçili Mesh nesnelerine ekler.
 set_parent için parent_object alanına üst nesnenin tam adını yaz. clear_parent için hedef nesne yeterlidir.
 add_modifier için modifier_type alanını desteklenen türlerden seç: BEVEL, SUBSURF, SOLIDIFY, ARRAY, MIRROR, BOOLEAN, DECIMATE, REMESH, WIREFRAME.
@@ -1293,7 +1294,7 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
 
 Çıktı TAM OLARAK şu JSON alanlarını içermeli:
 {
-  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|join|separate|shade_smooth|apply_transform|reset_transform|set_origin|mirror|set_dimensions|move_to_collection|create_collection|set_parent|clear_parent|add_modifier|apply_modifier|remove_modifier|set_modifier_property|set_viewport_visibility|set_render_visibility|rename_collection|delete_collection|create_material|assign_material|remove_material_slot|rename_material|set_base_color|set_metallic|set_roughness|set_emission_color|set_emission_strength|list_materials|duplicate_material|delete_material|copy_material_to_selected_objects|set_subsurface_weight|set_subsurface_radius|set_transmission_weight|set_coat_weight|set_coat_roughness|set_ior|set_viewport_display_color|unknown",
+  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|join|separate|shade_smooth|apply_transform|reset_transform|set_origin|mirror|set_dimensions|move_to_collection|create_collection|set_parent|clear_parent|add_modifier|apply_modifier|remove_modifier|set_modifier_property|set_viewport_visibility|set_render_visibility|rename_collection|delete_collection|create_material|assign_material|remove_material_slot|rename_material|set_base_color|set_metallic|set_roughness|set_emission_color|set_emission_strength|list_materials|duplicate_material|delete_material|copy_material_to_selected_objects|set_subsurface_weight|set_subsurface_radius|set_transmission_weight|set_coat_weight|set_coat_roughness|set_ior|set_viewport_display_color|extrude_mesh|inset_faces|bevel_geometry|subdivide_mesh|loop_cut|knife_cut|bisect_mesh|merge_by_distance|merge_at_center|dissolve_vertices|dissolve_edges|dissolve_faces|fill_holes|grid_fill|bridge_edge_loops|poke_faces|triangulate_faces|recalculate_normals|flip_normals|smooth_vertices|smart_uv_project|cube_projection|cylinder_projection|sphere_projection|unwrap_uv|pack_uv_islands|average_islands_scale|minimize_uv_stretch|mark_seams|clear_seams|mark_sharp_edges|clear_sharp_edges|set_edge_crease|set_vertex_crease|set_bevel_weight|unknown",
   "target": "ACTIVE_OBJECT|NAMED_OBJECT|NONE",
   "target_object": "... veya null",
   "object_type": "CUBE|SPHERE|CYLINDER|CONE|TORUS|TRIANGLE|MONKEY veya null",
@@ -1307,10 +1308,13 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
   "origin_type": "ORIGIN_GEOMETRY|ORIGIN_CURSOR|ORIGIN_CENTER_OF_MASS|ORIGIN_CENTER_OF_VOLUME",
   "collection_name": "Koleksiyon adı veya null",
   "parent_object": "Parent nesne adı veya null",
-  "modifier_type": "BEVEL|SUBSURF|SOLIDIFY|ARRAY|MIRROR|BOOLEAN|DECIMATE|REMESH|WIREFRAME veya null",
+  "modifier_type": "BEVEL|SUBSURF|SOLIDIFY|ARRAY|MIRROR|BOOLEAN|DECIMATE|REMESH|WIREFRAME|EDGE_SPLIT|WELD|WEIGHTED_NORMAL|CORRECTIVE_SMOOTH|LAPLACIANSMOOTH veya null",
   "modifier_name": "Modifier adı veya null",
   "modifier_property": "Modifier ayar özelliği veya null",
   "modifier_value": "Sayı, metin veya boolean değer veya null",
+  "cuts": 1, "segments": 1, "amount": 0.1, "thickness": 0.1, "depth": 0.0,
+  "plane_co": [0.0, 0.0, 0.0], "plane_no": [0.0, 0.0, 1.0], "fill": false,
+  "clear_inner": false, "clear_outer": false, "use_verts": false, "uv_margin": 0.02, "weight": 0.0,
   "material_name": "Malzeme adı veya null",
   "material_color": [0.8, 0.8, 0.8, 1.0],
   "metallic": 0.0,
@@ -1367,7 +1371,7 @@ Kullanıcı komutu:
             if not required.issubset(data.keys()):
                 raise ValueError("Gemini JSON alanları eksik.")
 
-            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "join", "separate", "shade_smooth", "apply_transform", "reset_transform", "set_origin", "mirror", "set_dimensions", "move_to_collection", "create_collection", "set_parent", "clear_parent", "add_modifier", "apply_modifier", "remove_modifier", "set_modifier_property", "set_viewport_visibility", "set_render_visibility", "rename_collection", "delete_collection", "create_material", "assign_material", "remove_material_slot", "rename_material", "set_base_color", "set_metallic", "set_roughness", "set_emission_color", "set_emission_strength", "list_materials", "duplicate_material", "delete_material", "copy_material_to_selected_objects", "set_subsurface_weight", "set_subsurface_radius", "set_transmission_weight", "set_coat_weight", "set_coat_roughness", "set_ior", "set_viewport_display_color", "unknown"}
+            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "join", "separate", "shade_smooth", "apply_transform", "reset_transform", "set_origin", "mirror", "set_dimensions", "move_to_collection", "create_collection", "set_parent", "clear_parent", "add_modifier", "apply_modifier", "remove_modifier", "set_modifier_property", "set_viewport_visibility", "set_render_visibility", "rename_collection", "delete_collection", "create_material", "assign_material", "remove_material_slot", "rename_material", "set_base_color", "set_metallic", "set_roughness", "set_emission_color", "set_emission_strength", "list_materials", "duplicate_material", "delete_material", "copy_material_to_selected_objects", "set_subsurface_weight", "set_subsurface_radius", "set_transmission_weight", "set_coat_weight", "set_coat_roughness", "set_ior", "set_viewport_display_color", "extrude_mesh", "inset_faces", "bevel_geometry", "subdivide_mesh", "loop_cut", "knife_cut", "bisect_mesh", "merge_by_distance", "merge_at_center", "dissolve_vertices", "dissolve_edges", "dissolve_faces", "fill_holes", "grid_fill", "bridge_edge_loops", "poke_faces", "triangulate_faces", "recalculate_normals", "flip_normals", "smooth_vertices", "smart_uv_project", "cube_projection", "cylinder_projection", "sphere_projection", "unwrap_uv", "pack_uv_islands", "average_islands_scale", "minimize_uv_stretch", "mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_vertex_crease", "set_bevel_weight", "unknown"}
             if data["action"] not in allowed_actions:
                 raise ValueError("Geçersiz action değeri: " + str(data["action"]))
             if not isinstance(data["confidence"], (int, float)):
@@ -1784,7 +1788,7 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
             elif action == "add_modifier":
                 obj = resolve_target()
                 modifier_type = str(data.get("modifier_type") or "").upper()
-                allowed_modifiers = {"BEVEL", "SUBSURF", "SOLIDIFY", "ARRAY", "MIRROR", "BOOLEAN", "DECIMATE", "REMESH", "WIREFRAME"}
+                allowed_modifiers = {"BEVEL", "SUBSURF", "SOLIDIFY", "ARRAY", "MIRROR", "BOOLEAN", "DECIMATE", "REMESH", "WIREFRAME", "EDGE_SPLIT", "WELD", "WEIGHTED_NORMAL", "CORRECTIVE_SMOOTH", "LAPLACIANSMOOTH"}
                 if modifier_type not in allowed_modifiers:
                     raise ValueError("Desteklenmeyen modifier türü.")
                 modifier = obj.modifiers.new(name=modifier_type.title(), type=modifier_type)
