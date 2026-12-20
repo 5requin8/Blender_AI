@@ -10,7 +10,7 @@ bl_info = {
 }
 
 ADDON_VERSION = ".".join(str(value) for value in bl_info["version"])
-LAST_UPDATE = "20.12.2026 09:00 TRT"
+LAST_UPDATE = "20.12.2026 16:02 TRT"
 
 import bpy
 import math
@@ -1291,7 +1291,6 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
   "separate_mode": "LOOSE|SELECTED",
   "origin_type": "ORIGIN_GEOMETRY|ORIGIN_CURSOR|ORIGIN_CENTER_OF_MASS|ORIGIN_CENTER_OF_VOLUME",
   "collection_name": "Koleksiyon adı veya null",
-  "new_name": "Yeni nesne veya koleksiyon adı veya null",
   "parent_object": "Parent nesne adı veya null",
   "modifier_type": "BEVEL|SUBSURF|SOLIDIFY|ARRAY|MIRROR|BOOLEAN|DECIMATE|REMESH|WIREFRAME veya null",
   "modifier_name": "Modifier adı veya null",
