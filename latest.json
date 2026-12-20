@@ -1,0 +1,18 @@
+{
+  "version": "1.24.0",
+  "download_url": "https://raw.githubusercontent.com/5requin8/Blender_AI/main/ai_studio.py",
+  "release_notes": {
+    "tr": [
+      "Komut Sonucu paneli kaldırıldı.",
+      "Komut Geçmişi ve Model Ayarları açılır-kapanır yapıldı.",
+      "Sürüm notları Türkçe ve İngilizce sunuluyor.",
+      "GitHub güncelleme kontrolü ve yükleme sistemi eklendi."
+    ],
+    "en": [
+      "Removed the Command Result panel.",
+      "Made Command History and Model Settings collapsible.",
+      "Added Turkish and English release notes.",
+      "Added GitHub update checking and installation."
+    ]
+  }
+}

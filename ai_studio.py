@@ -1,0 +1,1436 @@
+bl_info = {
+    "name": "3D AI STUDIO",
+    "author": "Yusuf KALDIR",
+    "maintainer": "Yusuf KALDIR",
+    "version": (1, 24, 0),
+    "blender": (5, 3, 0),
+    "location": "View3D > Sidebar > 3D AI",
+    "description": "1.24.0 Update / Güncelleme:\n• Removed Command Result panel / Komut Sonucu paneli kaldırıldı\n• Added collapsible Command History and Model Settings / Komut Geçmişi ve Model Ayarları açılır-kapanır yapıldı\n• Added Turkish and English update notes / Türkçe ve İngilizce sürüm notları eklendi\n• Added GitHub update checker and installer / GitHub güncelleme kontrolü ve yükleyicisi eklendi",
+    "category": "3D View",
+}
+
+import bpy
+import math
+import json
+import os
+import tempfile
+import urllib.request
+from datetime import datetime
+
+
+# ==================================================
+# 1. AI OBJECT MANAGER
+# ==================================================
+
+def get_ai_object(name):
+    obj = bpy.data.objects.get(name)
+    if obj is None or not obj.get("ai_generated", False):
+        return None
+    return obj
+
+
+
+def get_mesh_object(name):
+    """Return any named Mesh object, not only AI-generated objects."""
+    obj = bpy.data.objects.get(name)
+    if obj is None or obj.type != 'MESH':
+        return None
+    return obj
+
+
+def get_selected_mesh_object(context):
+    obj = context.active_object
+    if obj is None or obj.type != 'MESH':
+        return None
+    return obj
+
+
+# ==================================================
+# 2. COLLECTION MANAGER
+# ==================================================
+
+def get_ai_collection():
+    collection = bpy.data.collections.get("AI_MODELS")
+    if collection is None:
+        collection = bpy.data.collections.new("AI_MODELS")
+        bpy.context.scene.collection.children.link(collection)
+    return collection
+
+
+def move_to_ai_collection(obj):
+    collection = get_ai_collection()
+    for old_collection in list(obj.users_collection):
+        old_collection.objects.unlink(obj)
+    collection.objects.link(obj)
+
+
+# ==================================================
+# 3. METADATA ENGINE
+# ==================================================
+
+def add_ai_metadata(obj, object_type, prompt):
+    obj["ai_generated"] = True
+    obj["ai_name"] = obj.name
+    obj["ai_type"] = object_type
+    obj["ai_prompt"] = prompt
+    obj["ai_engine"] = "3D AI STUDIO"
+    obj["ai_version"] = "1.24.0"
+    obj["ai_author"] = "Yusuf KALDIR"
+    obj["ai_created"] = datetime.now().isoformat()
+
+
+# ==================================================
+# 4. AUTOMATIC OBJECT NAMING
+# ==================================================
+
+def generate_object_name(object_type):
+    """Create the next available name, e.g. AI_CUBE_001."""
+    base = "AI_" + object_type.upper()
+    number = 1
+
+    while True:
+        name = f"{base}_{number:03d}"
+        if bpy.data.objects.get(name) is None:
+            return name
+        number += 1
+
+
+# ==================================================
+# 5. PRIMITIVE MODELING ENGINE
+# ==================================================
+
+def create_ai_primitive(object_type, name=None):
+    object_type = object_type.upper()
+
+    supported_types = {
+        "CUBE", "SPHERE", "CYLINDER", "CONE", "TORUS", "TRIANGLE", "MONKEY"
+    }
+    if object_type not in supported_types:
+        return None
+
+    if name is None:
+        name = generate_object_name(object_type)
+
+    if bpy.data.objects.get(name) is not None:
+        return None
+
+    # Sahnedeki kullanici ayarlarini oku.
+    settings = bpy.context.scene.ai_studio_settings
+    location = (
+        settings.location_x,
+        settings.location_y,
+        settings.location_z
+    )
+    default_size = settings.default_object_size
+
+    if object_type == "CUBE":
+        bpy.ops.mesh.primitive_cube_add(
+            size=default_size,
+            location=location
+        )
+
+    elif object_type == "SPHERE":
+        bpy.ops.mesh.primitive_uv_sphere_add(
+            segments=settings.sphere_segments,
+            ring_count=settings.sphere_ring_count,
+            radius=settings.sphere_radius,
+            location=location
+        )
+
+    elif object_type == "CYLINDER":
+        bpy.ops.mesh.primitive_cylinder_add(
+            vertices=settings.cylinder_vertices,
+            radius=settings.cylinder_radius,
+            depth=settings.cylinder_depth,
+            location=location
+        )
+
+    elif object_type == "CONE":
+        bpy.ops.mesh.primitive_cone_add(
+            vertices=settings.cone_vertices,
+            radius1=settings.cone_radius1,
+            radius2=settings.cone_radius2,
+            depth=settings.cone_depth,
+            location=location
+        )
+
+    elif object_type == "TORUS":
+        bpy.ops.mesh.primitive_torus_add(
+            major_segments=settings.torus_major_segments,
+            minor_segments=settings.torus_minor_segments,
+            major_radius=settings.torus_major_radius,
+            minor_radius=settings.torus_minor_radius,
+            location=location
+        )
+
+    elif object_type == "TRIANGLE":
+        half_size = default_size / 2.0
+        mesh = bpy.data.meshes.new(name + "_MESH")
+        mesh.from_pydata(
+            [
+                (-half_size, -half_size, 0.0),
+                (half_size, -half_size, 0.0),
+                (0.0, half_size, 0.0)
+            ],
+            [],
+            [(0, 1, 2)]
+        )
+        mesh.update()
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.location = location
+
+    elif object_type == "MONKEY":
+        bpy.ops.mesh.primitive_monkey_add(location=location)
+
+    if object_type != "TRIANGLE":
+        obj = bpy.context.object
+        obj.name = name
+        obj.data.name = name + "_MESH"
+        if object_type == "MONKEY":
+            factor = default_size / 2.0
+            for vertex in obj.data.vertices:
+                vertex.co *= factor
+            obj.data.update()
+            obj.scale = (1.0, 1.0, 1.0)
+
+    move_to_ai_collection(obj)
+
+    add_ai_metadata(
+        obj,
+        object_type,
+        object_type + " created by AI Command Engine"
+    )
+    if object_type == "TRIANGLE":
+        obj["ai_triangle_size"] = default_size
+    elif object_type == "MONKEY":
+        obj["ai_monkey_size"] = default_size
+    elif object_type == "SPHERE":
+        obj["ai_sphere_segments"] = settings.sphere_segments
+        obj["ai_sphere_ring_count"] = settings.sphere_ring_count
+        obj["ai_sphere_radius"] = settings.sphere_radius
+    elif object_type == "CYLINDER":
+        obj["ai_cylinder_vertices"] = settings.cylinder_vertices
+        obj["ai_cylinder_radius"] = settings.cylinder_radius
+        obj["ai_cylinder_depth"] = settings.cylinder_depth
+    elif object_type == "CONE":
+        obj["ai_cone_vertices"] = settings.cone_vertices
+        obj["ai_cone_radius1"] = settings.cone_radius1
+        obj["ai_cone_radius2"] = settings.cone_radius2
+        obj["ai_cone_depth"] = settings.cone_depth
+    elif object_type == "TORUS":
+        obj["ai_torus_major_segments"] = settings.torus_major_segments
+        obj["ai_torus_minor_segments"] = settings.torus_minor_segments
+        obj["ai_torus_major_radius"] = settings.torus_major_radius
+        obj["ai_torus_minor_radius"] = settings.torus_minor_radius
+
+    return obj
+
+
+# ==================================================
+# 6. COMMAND HISTORY
+# ==================================================
+
+def add_command_history(settings, command, result):
+    entry = (
+        "[" + datetime.now().strftime("%H:%M:%S") + "] "
+        + command + " -> " + result
+    )
+    entries = [
+        item for item in settings.history.split("\n")
+        if item.strip()
+    ]
+    entries.append(entry)
+    settings.history = "\n".join(entries[-20:])
+
+
+# ==================================================
+# 7. HELP GUIDE
+# ==================================================
+
+def draw_ai_help(layout):
+    box = layout.box()
+    box.label(text="COMMAND GUIDE")
+
+    commands = [
+        ("listele", "AI nesnelerini listeler"),
+        ("seç NESNE_ADI", "Herhangi bir Mesh nesnesini seçer"),
+        ("boyutlandır NESNE_ADI X Y Z", "Herhangi bir Mesh nesnesinin boyutlarını değiştirir"),
+        ("taşı NESNE_ADI X Y Z", "Herhangi bir Mesh nesnesini taşır"),
+        ("küp oluştur", "Otomatik isimli küp oluşturur"),
+        ("küre oluştur", "Otomatik isimli UV küre oluşturur"),
+        ("silindir oluştur", "Otomatik isimli silindir oluşturur"),
+        ("koni oluştur", "Otomatik isimli koni oluşturur"),
+        ("torus oluştur", "Otomatik isimli torus oluşturur"),
+        ("üçgen oluştur", "Otomatik isimli üçgen oluşturur"),
+        ("maymun oluştur", "Otomatik isimli Suzanne oluşturur"),
+        ("yardım", "Yardım bilgisini gösterir"),
+        ("Not: Düzenleme komutları AI nesneleri dahil tüm Mesh nesnelerinde çalışır.", "")
+    ]
+
+    for command, description in commands:
+        row = box.row(align=True)
+        split = row.split(factor=0.48)
+        split.label(text=command)
+        split.label(text=": " + description)
+
+
+# ==================================================
+# 8. COMMAND ENGINE
+# ==================================================
+
+def execute_command(command_text):
+    if not isinstance(command_text, str):
+        return "Hata: Komut metin olmalidir."
+
+    command_text = command_text.strip()
+    if not command_text:
+        return "Hata: Komut girilmedi."
+
+    parts = command_text.split()
+    command = parts[0].casefold()
+
+    if command in ("yardim", "yardım", "help"):
+        return "Yardim rehberi panelde bulunuyor."
+
+    elif command in ("list", "listele"):
+        objects = [
+            obj.name
+            for obj in bpy.data.objects
+            if obj.get("ai_generated", False)
+        ]
+        if not objects:
+            return "AI nesnesi bulunamadi."
+        return "AI Nesneleri: " + ", ".join(objects)
+
+    elif command in ("select", "sec", "seç"):
+        if len(parts) != 2:
+            return "Hata: seç NESNE_ADI"
+
+        obj = get_mesh_object(parts[1])
+        if obj is None:
+            return "Hata: Bu isimde bir Mesh nesnesi bulunamadi."
+
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        return obj.name + " secildi."
+
+    elif command in ("resize", "boyutlandir", "boyutlandır"):
+        if len(parts) != 5:
+            return "Hata: boyutlandır NESNE_ADI X Y Z"
+
+        obj = get_mesh_object(parts[1])
+        if obj is None:
+            return "Hata: Bu isimde bir Mesh nesnesi bulunamadi."
+
+        try:
+            x, y, z = map(float, parts[2:5])
+        except ValueError:
+            return "Hata: Boyutlar sayi olmalidir."
+
+        if not all(math.isfinite(v) for v in (x, y, z)):
+            return "Hata: Gecersiz sayisal deger."
+        if min(x, y, z) <= 0:
+            return "Hata: Boyutlar sifirdan buyuk olmalidir."
+
+        obj.dimensions = (x, y, z)
+        return obj.name + " boyutlandirildi."
+
+    elif command in ("move", "tasi", "taşı"):
+        if len(parts) != 5:
+            return "Hata: taşı NESNE_ADI X Y Z"
+
+        obj = get_mesh_object(parts[1])
+        if obj is None:
+            return "Hata: Bu isimde bir Mesh nesnesi bulunamadi."
+
+        try:
+            x, y, z = map(float, parts[2:5])
+        except ValueError:
+            return "Hata: Konum degerleri sayi olmalidir."
+
+        if not all(math.isfinite(v) for v in (x, y, z)):
+            return "Hata: Gecersiz konum degeri."
+
+        obj.location = (x, y, z)
+        return obj.name + " tasindi."
+
+    elif command in (
+        "küp", "kure", "küre", "silindir", "koni", "torus", "üçgen", "ucgen",
+        "maymun", "monkey", "suzanne",
+        "cube", "sphere", "cylinder", "cone", "triangle"
+    ):
+        if len(parts) != 2:
+            return "Hata: Nesne oluşturma komutu yalnızca 'NESNE oluştur' biçimindedir."
+
+        action = parts[1].casefold()
+        if action not in ("olustur", "oluştur", "create"):
+            return "Hata: Olusturma komutu hatali."
+
+        type_map = {
+            "küp": "CUBE",
+            "cube": "CUBE",
+            "küre": "SPHERE",
+            "kure": "SPHERE",
+            "sphere": "SPHERE",
+            "silindir": "CYLINDER",
+            "cylinder": "CYLINDER",
+            "koni": "CONE",
+            "cone": "CONE",
+            "torus": "TORUS",
+            "üçgen": "TRIANGLE",
+            "ucgen": "TRIANGLE",
+            "triangle": "TRIANGLE",
+            "maymun": "MONKEY",
+            "monkey": "MONKEY",
+            "suzanne": "MONKEY"
+        }
+
+        object_type = type_map[command]
+        name = generate_object_name(object_type)
+        obj = create_ai_primitive(object_type, name)
+
+        if obj is None:
+            return "Hata: Nesne olusturulamadi."
+
+        return obj.name + " basariyla olusturuldu."
+
+    return "Hata: Bilinmeyen komut."
+
+
+# ==================================================
+# LIVE SELECTED-OBJECT UPDATE
+# ==================================================
+
+# Guards prevent editor synchronization from writing values back to the object.
+_SYNCING_SELECTION = False
+_REBUILDING_GEOMETRY = False
+_LAST_ACTIVE_OBJECT_POINTER = None
+
+
+def _set_editor_values_from_object(obj, settings):
+    """Copy the active Mesh object's transforms into the editor safely."""
+    global _SYNCING_SELECTION
+    if obj is None or obj.type != 'MESH':
+        return
+
+    _SYNCING_SELECTION = True
+    try:
+        for axis, value in zip("xyz", obj.dimensions):
+            setattr(settings, "edit_dimension_" + axis, value)
+        for axis, value in zip("xyz", obj.location):
+            setattr(settings, "edit_location_" + axis, value)
+        for axis, value in zip("xyz", obj.rotation_euler):
+            setattr(settings, "edit_rotation_" + axis, value)
+
+        # AI STUDIO objects can be identified automatically. For ordinary
+        # Blender meshes, the user can choose a geometry type explicitly.
+        ai_type = str(obj.get("ai_type", "")).upper()
+        if ai_type == "CUBE":
+            settings.edit_geometry_type = 'CUBE'
+            settings.edit_cube_size = float(obj.get('ai_cube_size', max(float(v) for v in obj.dimensions)))
+        elif ai_type == "SPHERE":
+            settings.edit_geometry_type = 'SPHERE'
+            if "ai_sphere_segments" in obj:
+                settings.edit_sphere_segments = int(obj["ai_sphere_segments"])
+            if "ai_sphere_ring_count" in obj:
+                settings.edit_sphere_ring_count = int(obj["ai_sphere_ring_count"])
+            if "ai_sphere_radius" in obj:
+                settings.edit_sphere_radius = float(obj["ai_sphere_radius"])
+        elif ai_type == "CYLINDER":
+            settings.edit_geometry_type = 'CYLINDER'
+            if "ai_cylinder_vertices" in obj:
+                settings.edit_cylinder_vertices = int(obj["ai_cylinder_vertices"])
+            if "ai_cylinder_radius" in obj:
+                settings.edit_cylinder_radius = float(obj["ai_cylinder_radius"])
+            if "ai_cylinder_depth" in obj:
+                settings.edit_cylinder_depth = float(obj["ai_cylinder_depth"])
+        elif ai_type == "CONE":
+            settings.edit_geometry_type = 'CONE'
+            for key, prop, cast in (("ai_cone_vertices", "edit_cone_vertices", int), ("ai_cone_radius1", "edit_cone_radius1", float), ("ai_cone_radius2", "edit_cone_radius2", float), ("ai_cone_depth", "edit_cone_depth", float)):
+                if key in obj:
+                    setattr(settings, prop, cast(obj[key]))
+        elif ai_type == "TORUS":
+            settings.edit_geometry_type = 'TORUS'
+            for key, prop, cast in (("ai_torus_major_segments", "edit_torus_major_segments", int), ("ai_torus_minor_segments", "edit_torus_minor_segments", int), ("ai_torus_major_radius", "edit_torus_major_radius", float), ("ai_torus_minor_radius", "edit_torus_minor_radius", float)):
+                if key in obj:
+                    setattr(settings, prop, cast(obj[key]))
+        elif ai_type == "TRIANGLE":
+            settings.edit_geometry_type = 'TRIANGLE'
+            settings.edit_triangle_size = float(obj.get("ai_triangle_size", max(float(v) for v in obj.dimensions)))
+        elif ai_type == "MONKEY":
+            settings.edit_geometry_type = 'MONKEY'
+            settings.edit_monkey_size = float(obj.get("ai_monkey_size", max(float(v) for v in obj.dimensions)))
+        else:
+            settings.edit_geometry_type = 'KEEP'
+    finally:
+        _SYNCING_SELECTION = False
+
+
+def _active_mesh_selection_watcher(scene, depsgraph):
+    """Keep the editor synchronized when the active Mesh selection changes."""
+    global _LAST_ACTIVE_OBJECT_POINTER
+    try:
+        obj = bpy.context.view_layer.objects.active
+        pointer = obj.as_pointer() if obj is not None else None
+        if pointer == _LAST_ACTIVE_OBJECT_POINTER:
+            return
+        _LAST_ACTIVE_OBJECT_POINTER = pointer
+        if obj is not None and obj.type == 'MESH':
+            settings = scene.ai_studio_settings
+            _set_editor_values_from_object(obj, settings)
+    except (AttributeError, ReferenceError, RuntimeError):
+        return
+
+
+def _build_live_mesh(geometry_type, settings):
+    """Build supported primitive geometry as a mesh datablock."""
+    import bmesh
+
+    bm = bmesh.new()
+    try:
+        if geometry_type == 'CUBE':
+            bmesh.ops.create_cube(bm, size=settings.edit_cube_size)
+        elif geometry_type == 'SPHERE':
+            bmesh.ops.create_uvsphere(
+                bm,
+                u_segments=settings.edit_sphere_segments,
+                v_segments=settings.edit_sphere_ring_count,
+                radius=settings.edit_sphere_radius
+            )
+        elif geometry_type == 'CYLINDER':
+            bmesh.ops.create_cone(
+                bm, cap_ends=True, segments=settings.edit_cylinder_vertices,
+                radius1=settings.edit_cylinder_radius, radius2=settings.edit_cylinder_radius,
+                depth=settings.edit_cylinder_depth
+            )
+        elif geometry_type == 'CONE':
+            bmesh.ops.create_cone(
+                bm, cap_ends=True, segments=settings.edit_cone_vertices,
+                radius1=settings.edit_cone_radius1, radius2=settings.edit_cone_radius2,
+                depth=settings.edit_cone_depth
+            )
+        elif geometry_type == 'TORUS':
+            # Build a torus directly to avoid context-dependent operators.
+            major_segments = settings.edit_torus_major_segments
+            minor_segments = settings.edit_torus_minor_segments
+            major_radius = settings.edit_torus_major_radius
+            minor_radius = settings.edit_torus_minor_radius
+            verts = []
+            faces = []
+            for i in range(major_segments):
+                u = 2.0 * math.pi * i / major_segments
+                cu, su = math.cos(u), math.sin(u)
+                for j in range(minor_segments):
+                    v = 2.0 * math.pi * j / minor_segments
+                    cv, sv = math.cos(v), math.sin(v)
+                    ring = major_radius + minor_radius * cv
+                    verts.append((ring * cu, ring * su, minor_radius * sv))
+            for i in range(major_segments):
+                for j in range(minor_segments):
+                    a = i * minor_segments + j
+                    b = ((i + 1) % major_segments) * minor_segments + j
+                    c = ((i + 1) % major_segments) * minor_segments + ((j + 1) % minor_segments)
+                    d = i * minor_segments + ((j + 1) % minor_segments)
+                    faces.append((a, b, c, d))
+            mesh = bpy.data.meshes.new("AI_LIVE_GEOMETRY")
+            mesh.from_pydata(verts, [], faces)
+            mesh.update()
+            bm.from_mesh(mesh)
+            bpy.data.meshes.remove(mesh)
+        elif geometry_type == 'TRIANGLE':
+            half_size = settings.edit_triangle_size / 2.0
+            verts = [(-half_size, -half_size, 0.0), (half_size, -half_size, 0.0), (0.0, half_size, 0.0)]
+            bm_verts = [bm.verts.new(co) for co in verts]
+            bm.faces.new(bm_verts)
+        elif geometry_type == 'MONKEY':
+            # Suzanne is generated by Blender's built-in primitive operator.
+            # Restore the previous selection/active object after extracting its mesh.
+            previous_active = bpy.context.view_layer.objects.active
+            previous_selected = list(bpy.context.selected_objects)
+            bpy.ops.mesh.primitive_monkey_add(location=(0.0, 0.0, 0.0))
+            temp_obj = bpy.context.object
+            monkey_mesh = temp_obj.data.copy()
+            bpy.data.objects.remove(temp_obj, do_unlink=True)
+            factor = settings.edit_monkey_size / 2.0
+            for vertex in monkey_mesh.vertices:
+                vertex.co *= factor
+            monkey_mesh.update()
+            for selected in bpy.context.selected_objects:
+                selected.select_set(False)
+            for selected in previous_selected:
+                if selected.name in bpy.context.view_layer.objects:
+                    selected.select_set(True)
+            if previous_active and previous_active.name in bpy.context.view_layer.objects:
+                bpy.context.view_layer.objects.active = previous_active
+            bm.from_mesh(monkey_mesh)
+            bpy.data.meshes.remove(monkey_mesh)
+        else:
+            return None
+
+        mesh = bpy.data.meshes.new("AI_LIVE_GEOMETRY")
+        bm.normal_update()
+        bm.to_mesh(mesh)
+        mesh.update()
+        return mesh
+    finally:
+        bm.free()
+
+
+def _rebuild_active_geometry(context, geometry_type):
+    """Replace only active Mesh geometry; preserve object identity/transforms/materials."""
+    global _REBUILDING_GEOMETRY, _SYNCING_SELECTION
+    if _REBUILDING_GEOMETRY or context is None:
+        return
+
+    obj = get_selected_mesh_object(context)
+    if obj is None or obj.mode != 'OBJECT':
+        return
+
+    settings = context.scene.ai_studio_settings
+    if geometry_type not in {'CUBE', 'SPHERE', 'CYLINDER', 'CONE', 'TORUS', 'TRIANGLE', 'MONKEY'}:
+        return
+
+    _REBUILDING_GEOMETRY = True
+    try:
+        new_mesh = _build_live_mesh(geometry_type, settings)
+        if new_mesh is None:
+            return
+
+        old_mesh = obj.data
+        old_name = obj.name
+        new_mesh.name = old_name + "_MESH"
+
+        # Carry over material slots where possible.
+        for slot in obj.material_slots:
+            new_mesh.materials.append(slot.material)
+
+        obj.data = new_mesh
+        if old_mesh.users == 0:
+            bpy.data.meshes.remove(old_mesh)
+
+        if obj.get("ai_generated", False):
+            obj["ai_type"] = geometry_type
+            obj["ai_version"] = "1.24.0"
+            obj["ai_author"] = "Yusuf KALDIR"
+
+        if obj.get("ai_generated", False):
+            if geometry_type == 'CUBE':
+                obj["ai_cube_size"] = settings.edit_cube_size
+            elif geometry_type == 'SPHERE':
+                obj["ai_sphere_segments"] = settings.edit_sphere_segments
+                obj["ai_sphere_ring_count"] = settings.edit_sphere_ring_count
+                obj["ai_sphere_radius"] = settings.edit_sphere_radius
+            elif geometry_type == 'CYLINDER':
+                obj["ai_cylinder_vertices"] = settings.edit_cylinder_vertices
+                obj["ai_cylinder_radius"] = settings.edit_cylinder_radius
+                obj["ai_cylinder_depth"] = settings.edit_cylinder_depth
+            elif geometry_type == 'CONE':
+                obj["ai_cone_vertices"] = settings.edit_cone_vertices
+                obj["ai_cone_radius1"] = settings.edit_cone_radius1
+                obj["ai_cone_radius2"] = settings.edit_cone_radius2
+                obj["ai_cone_depth"] = settings.edit_cone_depth
+            elif geometry_type == 'TORUS':
+                obj["ai_torus_major_segments"] = settings.edit_torus_major_segments
+                obj["ai_torus_minor_segments"] = settings.edit_torus_minor_segments
+                obj["ai_torus_major_radius"] = settings.edit_torus_major_radius
+                obj["ai_torus_minor_radius"] = settings.edit_torus_minor_radius
+            elif geometry_type == 'TRIANGLE':
+                obj["ai_triangle_size"] = settings.edit_triangle_size
+            elif geometry_type == 'MONKEY':
+                obj["ai_monkey_size"] = settings.edit_monkey_size
+
+        _set_editor_values_from_object(obj, settings)
+        # Keep the chosen live geometry mode for ordinary (non-AI) Mesh objects too.
+        _SYNCING_SELECTION = True
+        try:
+            settings.edit_geometry_type = geometry_type
+        finally:
+            _SYNCING_SELECTION = False
+        settings.result = old_name + " geometry updated live (" + geometry_type + ")."
+    except (ReferenceError, RuntimeError, TypeError, ValueError) as error:
+        settings.result = "Geometry update error: " + str(error)
+    finally:
+        _REBUILDING_GEOMETRY = False
+
+
+def update_selected_object_from_editor(self, context):
+    """Apply transform fields immediately to the currently active Mesh."""
+    if _SYNCING_SELECTION or _REBUILDING_GEOMETRY or context is None:
+        return
+
+    obj = get_selected_mesh_object(context)
+    if obj is None or obj.mode != 'OBJECT':
+        return
+
+    settings = context.scene.ai_studio_settings
+    dimensions = (
+        settings.edit_dimension_x,
+        settings.edit_dimension_y,
+        settings.edit_dimension_z
+    )
+    location = (
+        settings.edit_location_x,
+        settings.edit_location_y,
+        settings.edit_location_z
+    )
+    rotation = (
+        settings.edit_rotation_x,
+        settings.edit_rotation_y,
+        settings.edit_rotation_z
+    )
+
+    if not all(math.isfinite(v) and v > 0.0 for v in dimensions):
+        return
+    if not all(math.isfinite(v) for v in location + rotation):
+        return
+
+    try:
+        obj.dimensions = dimensions
+        obj.location = location
+        obj.rotation_euler = rotation
+    except (ReferenceError, RuntimeError, TypeError):
+        return
+
+
+def update_selected_geometry_type(self, context):
+    if _SYNCING_SELECTION or _REBUILDING_GEOMETRY or context is None:
+        return
+    geometry_type = context.scene.ai_studio_settings.edit_geometry_type
+    if geometry_type in {'CUBE', 'SPHERE', 'CYLINDER', 'CONE', 'TORUS', 'TRIANGLE', 'MONKEY'}:
+        _rebuild_active_geometry(context, geometry_type)
+
+
+def update_cube_geometry_setting(self, context):
+    if _SYNCING_SELECTION or _REBUILDING_GEOMETRY or context is None:
+        return
+    if context.scene.ai_studio_settings.edit_geometry_type == 'CUBE':
+        _rebuild_active_geometry(context, 'CUBE')
+
+
+def update_sphere_geometry_setting(self, context):
+    if _SYNCING_SELECTION or _REBUILDING_GEOMETRY or context is None:
+        return
+    if context.scene.ai_studio_settings.edit_geometry_type == 'SPHERE':
+        _rebuild_active_geometry(context, 'SPHERE')
+
+
+def update_cylinder_geometry_setting(self, context):
+    if _SYNCING_SELECTION or _REBUILDING_GEOMETRY or context is None:
+        return
+    if context.scene.ai_studio_settings.edit_geometry_type == 'CYLINDER':
+        _rebuild_active_geometry(context, 'CYLINDER')
+
+
+def update_cone_geometry_setting(self, context):
+    if _SYNCING_SELECTION or _REBUILDING_GEOMETRY or context is None:
+        return
+    if context.scene.ai_studio_settings.edit_geometry_type == 'CONE':
+        _rebuild_active_geometry(context, 'CONE')
+
+
+def update_torus_geometry_setting(self, context):
+    if _SYNCING_SELECTION or _REBUILDING_GEOMETRY or context is None:
+        return
+    if context.scene.ai_studio_settings.edit_geometry_type == 'TORUS':
+        _rebuild_active_geometry(context, 'TORUS')
+
+
+def update_triangle_geometry_setting(self, context):
+    if _SYNCING_SELECTION or _REBUILDING_GEOMETRY or context is None:
+        return
+    if context.scene.ai_studio_settings.edit_geometry_type == 'TRIANGLE':
+        _rebuild_active_geometry(context, 'TRIANGLE')
+
+
+def update_monkey_geometry_setting(self, context):
+    if _SYNCING_SELECTION or _REBUILDING_GEOMETRY or context is None:
+        return
+    if context.scene.ai_studio_settings.edit_geometry_type == 'MONKEY':
+        _rebuild_active_geometry(context, 'MONKEY')
+
+
+def sync_active_mesh_for_panel(context, settings):
+    global _LAST_ACTIVE_OBJECT_POINTER
+    active_obj = context.view_layer.objects.active
+    pointer = active_obj.as_pointer() if active_obj is not None else None
+    if pointer != _LAST_ACTIVE_OBJECT_POINTER:
+        _LAST_ACTIVE_OBJECT_POINTER = pointer
+        if active_obj is not None and active_obj.type == 'MESH':
+            _set_editor_values_from_object(active_obj, settings)
+
+
+# ==================================================
+# 9. SCENE PROPERTIES
+# ==================================================
+
+class AIStudioProperties(bpy.types.PropertyGroup):
+    command: bpy.props.StringProperty(
+        name="AI Command",
+        default=""
+    )
+
+    result: bpy.props.StringProperty(
+        name="Result",
+        default="AI Command Engine Ready"
+    )
+
+    history: bpy.props.StringProperty(
+        name="Command History",
+        default=""
+    )
+
+    show_help: bpy.props.BoolProperty(
+        name="Show Help Guide",
+        default=True
+    )
+
+    # Collapsible editor sections. Both start closed to keep the panel compact.
+    show_model_settings: bpy.props.BoolProperty(
+        name="Model Settings",
+        description="Expand or collapse the settings used when creating new objects",
+        default=True
+    )
+    show_general_settings: bpy.props.BoolProperty(name="General", default=True)
+    show_sphere_settings: bpy.props.BoolProperty(name="Sphere Settings", default=False)
+    show_cylinder_settings: bpy.props.BoolProperty(name="Cylinder Settings", default=False)
+    show_cone_settings: bpy.props.BoolProperty(name="Cone Settings", default=False)
+    show_torus_settings: bpy.props.BoolProperty(name="Torus Settings", default=False)
+    show_command_history: bpy.props.BoolProperty(name="Command History", default=False)
+    show_selected_mesh_editor: bpy.props.BoolProperty(
+        name="Selected Mesh Editor",
+        description="Expand or collapse the live editor for the active Mesh object",
+        default=True
+    )
+    show_version_history: bpy.props.BoolProperty(
+        name="Version History",
+        description="Show the development history of 3D AI STUDIO",
+        default=False
+    )
+
+    # General modeling settings
+    default_object_size: bpy.props.FloatProperty(
+        name="Default Object Size",
+        description="Cube, triangle and monkey default size",
+        default=2.0, min=0.1, max=1000.0
+    )
+    location_x: bpy.props.FloatProperty(name="Location X", default=0.0)
+    location_y: bpy.props.FloatProperty(name="Location Y", default=0.0)
+    location_z: bpy.props.FloatProperty(name="Location Z", default=0.0)
+
+    # UV Sphere settings
+    sphere_segments: bpy.props.IntProperty(
+        name="Segments", default=32, min=3, max=512
+    )
+    sphere_ring_count: bpy.props.IntProperty(
+        name="Ring Count", default=16, min=3, max=512
+    )
+    sphere_radius: bpy.props.FloatProperty(
+        name="Radius", default=1.0, min=0.01, max=1000.0
+    )
+
+    # Selected object editor values
+    edit_dimension_x: bpy.props.FloatProperty(name="Dimension X", default=2.0, min=0.001, max=100000.0, update=update_selected_object_from_editor)
+    edit_dimension_y: bpy.props.FloatProperty(name="Dimension Y", default=2.0, min=0.001, max=100000.0, update=update_selected_object_from_editor)
+    edit_dimension_z: bpy.props.FloatProperty(name="Dimension Z", default=2.0, min=0.001, max=100000.0, update=update_selected_object_from_editor)
+    edit_location_x: bpy.props.FloatProperty(name="Location X", default=0.0, update=update_selected_object_from_editor)
+    edit_location_y: bpy.props.FloatProperty(name="Location Y", default=0.0, update=update_selected_object_from_editor)
+    edit_location_z: bpy.props.FloatProperty(name="Location Z", default=0.0, update=update_selected_object_from_editor)
+    edit_rotation_x: bpy.props.FloatProperty(name="Rotation X", default=0.0, subtype='ANGLE', update=update_selected_object_from_editor)
+    edit_rotation_y: bpy.props.FloatProperty(name="Rotation Y", default=0.0, subtype='ANGLE', update=update_selected_object_from_editor)
+    edit_rotation_z: bpy.props.FloatProperty(name="Rotation Z", default=0.0, subtype='ANGLE', update=update_selected_object_from_editor)
+
+    edit_geometry_type: bpy.props.EnumProperty(
+        name="Geometry Type",
+        description="Choose whether to preserve the current mesh or rebuild it as a supported primitive",
+        items=[
+            ('KEEP', "Keep Existing", "Do not replace the current mesh geometry"),
+            ('CUBE', "Cube", "Rebuild the selected Mesh as a cube"),
+            ('SPHERE', "UV Sphere", "Use live Sphere settings on the selected Mesh"),
+            ('CYLINDER', "Cylinder", "Use live Cylinder settings on the selected Mesh"),
+            ('CONE', "Cone", "Use live Cone settings on the selected Mesh"),
+            ('TORUS', "Torus", "Use live Torus settings on the selected Mesh"),
+            ('TRIANGLE', "Triangle", "Use live Triangle settings on the selected Mesh"),
+            ('MONKEY', "Monkey (Suzanne)", "Use live Monkey settings on the selected Mesh")
+        ],
+        default='KEEP',
+        update=update_selected_geometry_type
+    )
+
+    # Selected Mesh Editor geometry values are deliberately independent from
+    # the creation settings above. Editing these never changes future defaults.
+    edit_cube_size: bpy.props.FloatProperty(name="Cube Size", default=2.0, min=0.1, max=1000.0, update=update_cube_geometry_setting)
+    edit_sphere_segments: bpy.props.IntProperty(name="Segments", default=32, min=3, max=512, update=update_sphere_geometry_setting)
+    edit_sphere_ring_count: bpy.props.IntProperty(name="Ring Count", default=16, min=3, max=512, update=update_sphere_geometry_setting)
+    edit_sphere_radius: bpy.props.FloatProperty(name="Radius", default=1.0, min=0.01, max=1000.0, update=update_sphere_geometry_setting)
+    edit_cylinder_vertices: bpy.props.IntProperty(name="Vertices", default=32, min=3, max=512, update=update_cylinder_geometry_setting)
+    edit_cylinder_radius: bpy.props.FloatProperty(name="Radius", default=1.0, min=0.01, max=1000.0, update=update_cylinder_geometry_setting)
+    edit_cylinder_depth: bpy.props.FloatProperty(name="Depth", default=2.0, min=0.01, max=1000.0, update=update_cylinder_geometry_setting)
+    edit_cone_vertices: bpy.props.IntProperty(name="Vertices", default=32, min=3, max=512, update=update_cone_geometry_setting)
+    edit_cone_radius1: bpy.props.FloatProperty(name="Base Radius", default=1.0, min=0.0, max=1000.0, update=update_cone_geometry_setting)
+    edit_cone_radius2: bpy.props.FloatProperty(name="Top Radius", default=0.0, min=0.0, max=1000.0, update=update_cone_geometry_setting)
+    edit_cone_depth: bpy.props.FloatProperty(name="Depth", default=2.0, min=0.01, max=1000.0, update=update_cone_geometry_setting)
+    edit_torus_major_segments: bpy.props.IntProperty(name="Major Segments", default=48, min=3, max=512, update=update_torus_geometry_setting)
+    edit_torus_minor_segments: bpy.props.IntProperty(name="Minor Segments", default=12, min=3, max=512, update=update_torus_geometry_setting)
+    edit_torus_major_radius: bpy.props.FloatProperty(name="Major Radius", default=1.0, min=0.01, max=1000.0, update=update_torus_geometry_setting)
+    edit_torus_minor_radius: bpy.props.FloatProperty(name="Minor Radius", default=0.25, min=0.001, max=1000.0, update=update_torus_geometry_setting)
+    edit_triangle_size: bpy.props.FloatProperty(name="Triangle Size", default=2.0, min=0.1, max=1000.0, update=update_triangle_geometry_setting)
+    edit_monkey_size: bpy.props.FloatProperty(name="Monkey Size", default=2.0, min=0.1, max=1000.0, update=update_monkey_geometry_setting)
+
+    # Creation-only geometry settings continue below and do not update an
+    # already selected object.
+    # Cylinder settings used only when creating a new cylinder.
+    cylinder_vertices: bpy.props.IntProperty(
+        name="Vertices", default=32, min=3, max=512
+    )
+    cylinder_radius: bpy.props.FloatProperty(
+        name="Radius", default=1.0, min=0.01, max=1000.0
+    )
+    cylinder_depth: bpy.props.FloatProperty(
+        name="Depth", default=2.0, min=0.01, max=1000.0
+    )
+
+    # Cone settings used only when creating a new cone.
+    cone_vertices: bpy.props.IntProperty(name="Vertices", default=32, min=3, max=512)
+    cone_radius1: bpy.props.FloatProperty(name="Base Radius", default=1.0, min=0.0, max=1000.0)
+    cone_radius2: bpy.props.FloatProperty(name="Top Radius", default=0.0, min=0.0, max=1000.0)
+    cone_depth: bpy.props.FloatProperty(name="Depth", default=2.0, min=0.01, max=1000.0)
+
+    # Torus settings used only when creating a new torus.
+    torus_major_segments: bpy.props.IntProperty(name="Major Segments", default=48, min=3, max=512)
+    torus_minor_segments: bpy.props.IntProperty(name="Minor Segments", default=12, min=3, max=512)
+    torus_major_radius: bpy.props.FloatProperty(name="Major Radius", default=1.0, min=0.01, max=1000.0)
+    torus_minor_radius: bpy.props.FloatProperty(name="Minor Radius", default=0.25, min=0.001, max=1000.0)
+
+
+# ==================================================
+# 10. EXECUTE COMMAND
+# ==================================================
+
+class AIStudioExecute(bpy.types.Operator):
+    bl_idname = "ai_studio.execute"
+    bl_label = "Execute Command"
+
+    def execute(self, context):
+        settings = context.scene.ai_studio_settings
+        command = settings.command.strip()
+
+        try:
+            result = execute_command(command)
+        except Exception as error:
+            result = "Hata: " + str(error)
+
+        settings.result = result
+
+        if command:
+            add_command_history(settings, command, result)
+
+        return {'FINISHED'}
+
+
+# ==================================================
+# 11. CLEAR HISTORY
+# ==================================================
+
+class AIStudioClearHistory(bpy.types.Operator):
+    bl_idname = "ai_studio.clear_history"
+    bl_label = "Clear History"
+
+    def execute(self, context):
+        context.scene.ai_studio_settings.history = ""
+        return {'FINISHED'}
+
+
+# ==================================================
+# 12. CREATE PRIMITIVE BUTTON
+# ==================================================
+
+class AIStudioCreatePrimitive(bpy.types.Operator):
+    bl_idname = "ai_studio.create_primitive"
+    bl_label = "Create AI Object"
+
+    object_type: bpy.props.EnumProperty(
+        items=[
+            ('CUBE', "Cube", "Create Cube"),
+            ('SPHERE', "Sphere", "Create UV Sphere"),
+            ('CYLINDER', "Cylinder", "Create Cylinder"),
+            ('CONE', "Cone", "Create Cone"),
+            ('TORUS', "Torus", "Create Torus"),
+            ('TRIANGLE', "Triangle", "Create Triangle"),
+            ('MONKEY', "Monkey", "Create Suzanne")
+        ]
+    )
+
+    def execute(self, context):
+        name = generate_object_name(self.object_type)
+        obj = create_ai_primitive(self.object_type, name)
+
+        if obj is None:
+            self.report({'ERROR'}, "Object could not be created.")
+            return {'CANCELLED'}
+
+        self.report({'INFO'}, obj.name + " created")
+        return {'FINISHED'}
+
+
+# ==================================================
+# 13. SELECTED MESH EDITOR
+# ==================================================
+
+class AIStudioRebuildSelectedPrimitive(bpy.types.Operator):
+    bl_idname = "ai_studio.rebuild_selected_primitive"
+    bl_label = "Rebuild Selected Geometry"
+    bl_description = "Replace selected Mesh geometry with a UV Sphere or Cylinder using current primitive settings"
+
+    primitive_type: bpy.props.EnumProperty(
+        name="Primitive Type",
+        items=[('SPHERE', "UV Sphere", "Replace geometry with a UV Sphere"),
+               ('CYLINDER', "Cylinder", "Replace geometry with a Cylinder")]
+    )
+
+    def execute(self, context):
+        obj = get_selected_mesh_object(context)
+        if obj is None:
+            self.report({'ERROR'}, "Select a Mesh object first.")
+            return {'CANCELLED'}
+
+        settings = context.scene.ai_studio_settings
+        old_mesh = obj.data
+        old_materials = [slot.material for slot in obj.material_slots]
+        old_name = obj.name
+
+        try:
+            if self.primitive_type == 'SPHERE':
+                bpy.ops.mesh.primitive_uv_sphere_add(
+                    segments=settings.sphere_segments,
+                    ring_count=settings.sphere_ring_count,
+                    radius=settings.sphere_radius,
+                    location=(0.0, 0.0, 0.0)
+                )
+            else:
+                bpy.ops.mesh.primitive_cylinder_add(
+                    vertices=settings.cylinder_vertices,
+                    radius=settings.cylinder_radius,
+                    depth=settings.cylinder_depth,
+                    location=(0.0, 0.0, 0.0)
+                )
+
+            temporary = context.object
+            new_mesh = temporary.data.copy()
+            new_mesh.name = old_name + "_MESH"
+            bpy.data.objects.remove(temporary, do_unlink=True)
+
+            obj.data = new_mesh
+            for material in old_materials:
+                obj.data.materials.append(material)
+            if old_mesh.users == 0:
+                bpy.data.meshes.remove(old_mesh)
+
+            context.view_layer.objects.active = obj
+            obj.select_set(True)
+            settings.result = old_name + " geometry rebuilt. Object transforms preserved."
+            return {'FINISHED'}
+
+        except Exception as error:
+            self.report({'ERROR'}, "Geometry rebuild failed: " + str(error))
+            return {'CANCELLED'}
+
+
+# ==================================================
+# 14. ADD-ON PREFERENCES: GITHUB UPDATER
+# ==================================================
+
+GITHUB_REPOSITORY = "5requin8/Blender_AI"
+UPDATE_MANIFEST_URL = "https://raw.githubusercontent.com/5requin8/Blender_AI/main/latest.json"
+
+
+def fetch_update_manifest():
+    request = urllib.request.Request(
+        UPDATE_MANIFEST_URL,
+        headers={"User-Agent": "3D-AI-STUDIO-Blender-Addon"}
+    )
+    with urllib.request.urlopen(request, timeout=12) as response:
+        payload = response.read().decode("utf-8")
+    manifest = json.loads(payload)
+    if not isinstance(manifest, dict) or "version" not in manifest or "download_url" not in manifest:
+        raise ValueError("Güncelleme bilgisi geçersiz / Invalid update manifest")
+    return manifest
+
+
+def version_tuple(value):
+    if isinstance(value, str):
+        parts = value.strip().split(".")
+    elif isinstance(value, (list, tuple)):
+        parts = value
+    else:
+        raise ValueError("Sürüm biçimi geçersiz / Invalid version format")
+    return tuple(int(part) for part in parts)
+
+
+class AIStudioCheckForUpdates(bpy.types.Operator):
+    bl_idname = "ai_studio.check_for_updates"
+    bl_label = "Check for Updates"
+    bl_description = "Check GitHub for a newer 3D AI STUDIO version"
+
+    def execute(self, context):
+        try:
+            manifest = fetch_update_manifest()
+            latest = version_tuple(manifest["version"])
+            current = tuple(bl_info["version"])
+            if latest > current:
+                message = "Yeni sürüm bulundu: " + ".".join(map(str, latest))
+                self.report({'INFO'}, message)
+                print("3D AI STUDIO: " + message)
+            else:
+                self.report({'INFO'}, "Eklenti güncel / Add-on is up to date")
+            return {'FINISHED'}
+        except Exception as error:
+            self.report({'ERROR'}, "Güncelleme kontrolü başarısız: " + str(error))
+            return {'CANCELLED'}
+
+
+class AIStudioInstallUpdate(bpy.types.Operator):
+    bl_idname = "ai_studio.install_update"
+    bl_label = "Download and Install Update"
+    bl_description = "Download the latest add-on file from the public GitHub repository"
+
+    def execute(self, context):
+        temp_path = None
+        try:
+            manifest = fetch_update_manifest()
+            latest = version_tuple(manifest["version"])
+            current = tuple(bl_info["version"])
+            if latest <= current:
+                self.report({'INFO'}, "Yeni güncelleme yok / No newer update available")
+                return {'CANCELLED'}
+
+            download_url = manifest["download_url"]
+            if not download_url.startswith("https://raw.githubusercontent.com/5requin8/Blender_AI/"):
+                raise ValueError("Güvenilmeyen indirme adresi / Untrusted download URL")
+
+            request = urllib.request.Request(
+                download_url,
+                headers={"User-Agent": "3D-AI-STUDIO-Blender-Addon"}
+            )
+            with urllib.request.urlopen(request, timeout=30) as response:
+                source = response.read().decode("utf-8")
+
+            compile(source, download_url, "exec")
+            addon_path = os.path.abspath(__file__)
+            addon_dir = os.path.dirname(addon_path)
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", suffix=".py", prefix=".ai_studio_update_",
+                dir=addon_dir, delete=False
+            ) as temp_file:
+                temp_file.write(source)
+                temp_path = temp_file.name
+
+            os.replace(temp_path, addon_path)
+            temp_path = None
+            self.report({'INFO'}, "Güncelleme indirildi. Değişikliklerin uygulanması için Blender'ı yeniden başlatın.")
+            print("3D AI STUDIO update installed. Restart Blender to load the new version.")
+            return {'FINISHED'}
+        except Exception as error:
+            if temp_path and os.path.exists(temp_path):
+                try:
+                    os.remove(temp_path)
+                except OSError:
+                    pass
+            self.report({'ERROR'}, "Güncelleme yüklenemedi / Update failed: " + str(error))
+            return {'CANCELLED'}
+
+
+class AIStudioAddonPreferences(bpy.types.AddonPreferences):
+    bl_idname = __package__ or __name__
+
+    def draw(self, context):
+        layout = self.layout
+        layout.label(text="3D AI STUDIO | GitHub Update Manager", icon='URL')
+        layout.label(text="Repository: github.com/" + GITHUB_REPOSITORY)
+        layout.operator("ai_studio.check_for_updates", icon='FILE_REFRESH')
+        layout.operator("ai_studio.install_update", icon='IMPORT')
+        layout.label(text="Güncellemeden sonra Blender'ı yeniden başlatın.")
+        layout.label(text="Restart Blender after installing an update.")
+
+
+# ==================================================
+# 14. MAIN PANEL
+# ==================================================
+
+class AIStudioPanel(bpy.types.Panel):
+    bl_label = "3D AI STUDIO"
+    bl_idname = "VIEW3D_PT_ai_studio"
+    bl_space_type = 'VIEW_3D'
+    bl_region_type = 'UI'
+    bl_category = "3D AI"
+
+    def draw(self, context):
+        layout = self.layout
+        settings = context.scene.ai_studio_settings
+        sync_active_mesh_for_panel(context, settings)
+
+        header = layout.box()
+        header.label(text="3D AI STUDIO", icon='MODIFIER')
+        header.label(text="Modeling Engine: Ready", icon='CHECKMARK')
+
+        box = layout.box()
+        box.label(text="MODELING ENGINE", icon='MESH_CUBE')
+
+        row = box.row(align=True)
+        op = row.operator("ai_studio.create_primitive", text="Cube")
+        op.object_type = 'CUBE'
+        op = row.operator("ai_studio.create_primitive", text="Sphere")
+        op.object_type = 'SPHERE'
+        op = row.operator("ai_studio.create_primitive", text="Cylinder")
+        op.object_type = 'CYLINDER'
+
+        row = box.row(align=True)
+        op = row.operator("ai_studio.create_primitive", text="Cone")
+        op.object_type = 'CONE'
+        op = row.operator("ai_studio.create_primitive", text="Torus")
+        op.object_type = 'TORUS'
+        op = row.operator("ai_studio.create_primitive", text="Triangle")
+        op.object_type = 'TRIANGLE'
+        op = row.operator("ai_studio.create_primitive", text="Monkey")
+        op.object_type = 'MONKEY'
+
+        # MODEL SETTINGS - collapsible section
+        settings_header = layout.box()
+        settings_header.prop(
+            settings,
+            "show_model_settings",
+            text="MODEL SETTINGS",
+            icon='TRIA_DOWN' if settings.show_model_settings else 'TRIA_RIGHT',
+            emboss=False
+        )
+        if settings.show_model_settings:
+            settings_box = settings_header.column(align=True)
+
+            settings_box.prop(settings, "show_general_settings", text="General", icon='TRIA_DOWN' if settings.show_general_settings else 'TRIA_RIGHT', emboss=False)
+            if settings.show_general_settings:
+                sub = settings_box.box().column(align=True)
+                sub.prop(settings, "default_object_size")
+                sub.label(text="Default Location")
+                row = sub.row(align=True)
+                row.prop(settings, "location_x")
+                row.prop(settings, "location_y")
+                row.prop(settings, "location_z")
+
+            settings_box.prop(settings, "show_sphere_settings", text="Sphere Settings", icon='TRIA_DOWN' if settings.show_sphere_settings else 'TRIA_RIGHT', emboss=False)
+            if settings.show_sphere_settings:
+                sub = settings_box.box().column(align=True)
+                sub.prop(settings, "sphere_segments")
+                sub.prop(settings, "sphere_ring_count")
+                sub.prop(settings, "sphere_radius")
+
+            settings_box.prop(settings, "show_cylinder_settings", text="Cylinder Settings", icon='TRIA_DOWN' if settings.show_cylinder_settings else 'TRIA_RIGHT', emboss=False)
+            if settings.show_cylinder_settings:
+                sub = settings_box.box().column(align=True)
+                sub.prop(settings, "cylinder_vertices")
+                sub.prop(settings, "cylinder_radius")
+                sub.prop(settings, "cylinder_depth")
+
+            settings_box.prop(settings, "show_cone_settings", text="Cone Settings", icon='TRIA_DOWN' if settings.show_cone_settings else 'TRIA_RIGHT', emboss=False)
+            if settings.show_cone_settings:
+                sub = settings_box.box().column(align=True)
+                sub.prop(settings, "cone_vertices")
+                sub.prop(settings, "cone_radius1")
+                sub.prop(settings, "cone_radius2")
+                sub.prop(settings, "cone_depth")
+
+            settings_box.prop(settings, "show_torus_settings", text="Torus Settings", icon='TRIA_DOWN' if settings.show_torus_settings else 'TRIA_RIGHT', emboss=False)
+            if settings.show_torus_settings:
+                sub = settings_box.box().column(align=True)
+                sub.prop(settings, "torus_major_segments")
+                sub.prop(settings, "torus_minor_segments")
+                sub.prop(settings, "torus_major_radius")
+                sub.prop(settings, "torus_minor_radius")
+
+        # SELECTED MESH EDITOR - collapsible section
+        edit_header = layout.box()
+        edit_header.prop(
+            settings,
+            "show_selected_mesh_editor",
+            text="SELECTED MESH EDITOR",
+            icon='TRIA_DOWN' if settings.show_selected_mesh_editor else 'TRIA_RIGHT',
+            emboss=False
+        )
+        if settings.show_selected_mesh_editor:
+            edit_box = edit_header.column(align=True)
+            active = context.active_object
+            if active and active.type == 'MESH':
+                edit_box.label(text="Active: " + active.name, icon='MESH_DATA')
+            else:
+                edit_box.label(text="Select any Mesh object in the scene.", icon='INFO')
+
+            edit_box.label(text="Selection is detected automatically.", icon='INFO')
+            edit_box.label(text="Transform and supported geometry values update live.", icon='INFO')
+            edit_box.prop(settings, "edit_geometry_type", text="Geometry Type")
+            edit_box.separator()
+            edit_box.label(text="Dimensions")
+            row = edit_box.row(align=True)
+            row.prop(settings, "edit_dimension_x", text="X")
+            row.prop(settings, "edit_dimension_y", text="Y")
+            row.prop(settings, "edit_dimension_z", text="Z")
+            edit_box.label(text="Location")
+            row = edit_box.row(align=True)
+            row.prop(settings, "edit_location_x", text="X")
+            row.prop(settings, "edit_location_y", text="Y")
+            row.prop(settings, "edit_location_z", text="Z")
+            edit_box.label(text="Rotation")
+            row = edit_box.row(align=True)
+            row.prop(settings, "edit_rotation_x", text="X")
+            row.prop(settings, "edit_rotation_y", text="Y")
+            row.prop(settings, "edit_rotation_z", text="Z")
+            edit_box.label(text="Live Update: ON", icon='CHECKMARK')
+
+            edit_box.separator()
+            edit_box.label(text="SELECTED OBJECT GEOMETRY", icon='MOD_BUILD')
+            edit_box.label(text="Only this selected object is affected; creation defaults stay unchanged.")
+            geometry_type = settings.edit_geometry_type
+            if geometry_type == 'CUBE':
+                edit_box.prop(settings, "edit_cube_size")
+            elif geometry_type == 'SPHERE':
+                edit_box.prop(settings, "edit_sphere_segments")
+                edit_box.prop(settings, "edit_sphere_ring_count")
+                edit_box.prop(settings, "edit_sphere_radius")
+            elif geometry_type == 'CYLINDER':
+                edit_box.prop(settings, "edit_cylinder_vertices")
+                edit_box.prop(settings, "edit_cylinder_radius")
+                edit_box.prop(settings, "edit_cylinder_depth")
+            elif geometry_type == 'CONE':
+                edit_box.prop(settings, "edit_cone_vertices")
+                edit_box.prop(settings, "edit_cone_radius1")
+                edit_box.prop(settings, "edit_cone_radius2")
+                edit_box.prop(settings, "edit_cone_depth")
+            elif geometry_type == 'TORUS':
+                edit_box.prop(settings, "edit_torus_major_segments")
+                edit_box.prop(settings, "edit_torus_minor_segments")
+                edit_box.prop(settings, "edit_torus_major_radius")
+                edit_box.prop(settings, "edit_torus_minor_radius")
+            elif geometry_type == 'TRIANGLE':
+                edit_box.prop(settings, "edit_triangle_size")
+            elif geometry_type == 'MONKEY':
+                edit_box.prop(settings, "edit_monkey_size")
+            else:
+                edit_box.label(text="Choose a Geometry Type to replace the selected mesh.")
+
+        box = layout.box()
+        box.label(text="COMMAND INPUT", icon='CONSOLE')
+        box.prop(settings, "command", text="")
+        box.operator(
+            "ai_studio.execute",
+            text="Execute Command",
+            icon='PLAY'
+        )
+
+        history_box = layout.box()
+        history_box.prop(
+            settings,
+            "show_command_history",
+            text="COMMAND HISTORY",
+            icon='TRIA_DOWN' if settings.show_command_history else 'TRIA_RIGHT',
+            emboss=False
+        )
+        if settings.show_command_history:
+            if settings.history:
+                for item in settings.history.split("\n")[-20:]:
+                    history_box.label(text=item)
+            else:
+                history_box.label(text="No command history.")
+            history_box.operator(
+                "ai_studio.clear_history",
+                text="Clear History",
+                icon='TRASH'
+            )
+
+        box = layout.box()
+        box.prop(
+            settings,
+            "show_help",
+            text="Show Help Guide",
+            icon='QUESTION'
+        )
+        if settings.show_help:
+            draw_ai_help(box)
+
+        history_box = layout.box()
+        history_box.prop(
+            settings,
+            "show_version_history",
+            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.24.0",
+            icon='TRIA_DOWN' if settings.show_version_history else 'TRIA_RIGHT',
+            emboss=False
+        )
+        if settings.show_version_history:
+            history_col = history_box.column(align=True)
+            history_col.label(text="TÜRKÇE")
+            history_col.label(text="• Komut Sonucu paneli kaldırıldı.")
+            history_col.label(text="• Komut Geçmişi ve Model Ayarları açılır-kapanır yapıldı.")
+            history_col.label(text="• Sürüm notları Türkçe ve İngilizce sunuluyor.")
+            history_col.label(text="• GitHub üzerinden güncelleme kontrolü ve yükleme eklendi.")
+            history_col.separator()
+            history_col.label(text="ENGLISH")
+            history_col.label(text="• Removed the Command Result panel.")
+            history_col.label(text="• Made Command History and Model Settings collapsible.")
+            history_col.label(text="• Added Turkish and English release notes.")
+            history_col.label(text="• Added GitHub update checking and installation.")
+
+        credits = layout.box()
+        credits.label(text="DEVELOPER INFORMATION", icon='INFO')
+        credits.label(text="Maintainer: Yusuf KALDIR")
+        credits.label(text="3D AI STUDIO Development")
+
+        layout.separator()
+        layout.label(text="3D AI STUDIO | Version 1.24.0")
+
+
+# ==================================================
+# 14. REGISTER
+# ==================================================
+
+classes = (
+    AIStudioAddonPreferences,
+    AIStudioCheckForUpdates,
+    AIStudioInstallUpdate,
+    AIStudioProperties,
+    AIStudioExecute,
+    AIStudioClearHistory,
+    AIStudioCreatePrimitive,
+    AIStudioRebuildSelectedPrimitive,
+    AIStudioPanel
+)
+
+
+def register():
+    for cls in classes:
+        bpy.utils.register_class(cls)
+
+    bpy.types.Scene.ai_studio_settings = bpy.props.PointerProperty(
+        type=AIStudioProperties
+    )
+    if _active_mesh_selection_watcher not in bpy.app.handlers.depsgraph_update_post:
+        bpy.app.handlers.depsgraph_update_post.append(_active_mesh_selection_watcher)
+    global _LAST_ACTIVE_OBJECT_POINTER
+    _LAST_ACTIVE_OBJECT_POINTER = None
+    print("3D AI STUDIO VERSION 1.24.0 READY!")
+
+
+# ==================================================
+# 15. UNREGISTER
+# ==================================================
+
+def unregister():
+    if _active_mesh_selection_watcher in bpy.app.handlers.depsgraph_update_post:
+        bpy.app.handlers.depsgraph_update_post.remove(_active_mesh_selection_watcher)
+
+    if hasattr(bpy.types.Scene, "ai_studio_settings"):
+        del bpy.types.Scene.ai_studio_settings
+
+    for cls in reversed(classes):
+        bpy.utils.unregister_class(cls)
+
+
+if __name__ == "__main__":
+    register()
