@@ -30,7 +30,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
 | 11 | **Duplicate Material** | Kaynak malzemeyi yeni adla çoğaltma | Başarılı |
-| 12 | **Delete Material** | Belirtilen malzemeyi veri tabanından ve bağlı yuvalardan kaldırma | Bekliyor |
+| 12 | **Delete Material** | Belirtilen malzemeyi veri tabanından ve bağlı yuvalardan kaldırma | Başarılı |
 | 13 | **Copy Material to Selected Objects** | Hedef nesnenin aktif malzemesini diğer seçili Mesh nesnelerine ekleme | Bekliyor |
 | 14 | **Set Subsurface Weight** | Yüzey altı saçılma ağırlığını 0–1 aralığında ayarlama | Bekliyor |
 | 15 | **Set Subsurface Radius** | Yüzey altı saçılma RGB yarıçapını ayarlama | Bekliyor |
