@@ -10,7 +10,7 @@ bl_info = {
 }
 
 ADDON_VERSION = ".".join(str(value) for value in bl_info["version"])
-LAST_UPDATE = "20.12.2026 09:00 TRT"
+LAST_UPDATE = "20.12.2026 16:02 TRT"
 
 import bpy
 import math
