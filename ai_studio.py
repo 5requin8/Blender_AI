@@ -9,6 +9,9 @@ bl_info = {
     "category": "3D View",
 }
 
+ADDON_VERSION = ".".join(str(value) for value in bl_info["version"])
+LAST_UPDATE = "20.12.2026 15:17 TRT"
+
 import bpy
 import math
 import json
@@ -97,7 +100,7 @@ def add_ai_metadata(obj, object_type, prompt):
     obj["ai_type"] = object_type
     obj["ai_prompt"] = prompt
     obj["ai_engine"] = "3D AI STUDIO"
-    obj["ai_version"] = "1.29.0"
+    obj["ai_version"] = ADDON_VERSION
     obj["ai_author"] = "Yusuf KALDIR"
     obj["ai_created"] = datetime.now().isoformat()
 
@@ -635,7 +638,7 @@ def _rebuild_active_geometry(context, geometry_type):
 
         if obj.get("ai_generated", False):
             obj["ai_type"] = geometry_type
-            obj["ai_version"] = "1.29.0"
+            obj["ai_version"] = ADDON_VERSION
             obj["ai_author"] = "Yusuf KALDIR"
 
         if obj.get("ai_generated", False):
@@ -812,14 +815,19 @@ class AIStudioProperties(bpy.types.PropertyGroup):
 
     show_help: bpy.props.BoolProperty(
         name="Show Help Guide",
-        default=True
+        default=False
     )
 
-    # Collapsible editor sections. Both start closed to keep the panel compact.
+    # Collapsible editor sections. They start closed to keep the panel compact.
+    show_modeling_engine: bpy.props.BoolProperty(
+        name="Modeling Engine",
+        description="Expand or collapse the primitive modeling tools",
+        default=False
+    )
     show_model_settings: bpy.props.BoolProperty(
         name="Model Settings",
         description="Expand or collapse the settings used when creating new objects",
-        default=True
+        default=False
     )
     show_general_settings: bpy.props.BoolProperty(name="General", default=True)
     show_sphere_settings: bpy.props.BoolProperty(name="Sphere Settings", default=False)
@@ -830,7 +838,7 @@ class AIStudioProperties(bpy.types.PropertyGroup):
     show_selected_mesh_editor: bpy.props.BoolProperty(
         name="Selected Mesh Editor",
         description="Expand or collapse the live editor for the active Mesh object",
-        default=True
+        default=False
     )
     show_version_history: bpy.props.BoolProperty(
         name="Version History",
@@ -1363,17 +1371,43 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                     raise ValueError(key + "." + axis + " sayısal veya null olmalı.")
             return result
 
-        def resolve_target():
+        def resolve_target(allow_hidden_fallback=False):
             target = str(data.get("target", "NONE")).upper()
             target_name = data.get("target_object")
             if target == "ACTIVE_OBJECT":
                 obj = context.view_layer.objects.active
+                # Gizlenmiş nesne aktif nesne olmaktan çıkmışsa,
+                # yalnızca tek bir gizli Mesh varsa güvenli biçimde onu hedefle.
+                if obj is None and allow_hidden_fallback:
+                    hidden_meshes = [
+                        item for item in context.scene.objects
+                        if item.type == 'MESH' and item.hide_get()
+                    ]
+                    if len(hidden_meshes) == 1:
+                        obj = hidden_meshes[0]
+                    elif len(hidden_meshes) > 1:
+                        raise ValueError(
+                            "Birden fazla gizli Mesh nesnesi var. Lütfen gösterilecek nesnenin adını belirtin."
+                        )
             elif target == "NAMED_OBJECT":
                 if not isinstance(target_name, str) or not target_name.strip():
                     raise ValueError("Hedef nesne adı belirtilmemiş.")
                 obj = bpy.data.objects.get(target_name.strip())
+            elif target == "NONE" and allow_hidden_fallback:
+                obj = None
             else:
                 raise ValueError("Bu işlem için hedef nesne ACTIVE_OBJECT veya NAMED_OBJECT olmalı.")
+            if obj is None and allow_hidden_fallback:
+                hidden_meshes = [
+                    item for item in context.scene.objects
+                    if item.type == 'MESH' and item.hide_get()
+                ]
+                if len(hidden_meshes) == 1:
+                    obj = hidden_meshes[0]
+                elif len(hidden_meshes) > 1:
+                    raise ValueError(
+                        "Birden fazla gizli Mesh nesnesi var. Lütfen gösterilecek nesnenin adını belirtin."
+                    )
             if obj is None:
                 raise ValueError("Hedef nesne bulunamadı.")
             if obj.type != 'MESH':
@@ -1496,7 +1530,7 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                 result = obj.name + " görünümde gizlendi."
 
             elif action == "unhide":
-                obj = resolve_target()
+                obj = resolve_target(allow_hidden_fallback=True)
                 obj.hide_set(False)
                 result = obj.name + " görünür hâle getirildi."
 
@@ -1711,26 +1745,34 @@ class AIStudioPanel(bpy.types.Panel):
         header.label(text="3D AI STUDIO", icon='MODIFIER')
         header.label(text="Modeling Engine: Ready", icon='CHECKMARK')
 
-        box = layout.box()
-        box.label(text="MODELING ENGINE", icon='MESH_CUBE')
+        # MODELING ENGINE - collapsible section, closed by default.
+        modeling_header = layout.box()
+        modeling_header.prop(
+            settings,
+            "show_modeling_engine",
+            text="MODELING ENGINE",
+            icon='TRIA_DOWN' if settings.show_modeling_engine else 'TRIA_RIGHT',
+            emboss=False
+        )
+        if settings.show_modeling_engine:
+            box = modeling_header.column(align=True)
+            row = box.row(align=True)
+            op = row.operator("ai_studio.create_primitive", text="Cube")
+            op.object_type = 'CUBE'
+            op = row.operator("ai_studio.create_primitive", text="Sphere")
+            op.object_type = 'SPHERE'
+            op = row.operator("ai_studio.create_primitive", text="Cylinder")
+            op.object_type = 'CYLINDER'
 
-        row = box.row(align=True)
-        op = row.operator("ai_studio.create_primitive", text="Cube")
-        op.object_type = 'CUBE'
-        op = row.operator("ai_studio.create_primitive", text="Sphere")
-        op.object_type = 'SPHERE'
-        op = row.operator("ai_studio.create_primitive", text="Cylinder")
-        op.object_type = 'CYLINDER'
-
-        row = box.row(align=True)
-        op = row.operator("ai_studio.create_primitive", text="Cone")
-        op.object_type = 'CONE'
-        op = row.operator("ai_studio.create_primitive", text="Torus")
-        op.object_type = 'TORUS'
-        op = row.operator("ai_studio.create_primitive", text="Triangle")
-        op.object_type = 'TRIANGLE'
-        op = row.operator("ai_studio.create_primitive", text="Monkey")
-        op.object_type = 'MONKEY'
+            row = box.row(align=True)
+            op = row.operator("ai_studio.create_primitive", text="Cone")
+            op.object_type = 'CONE'
+            op = row.operator("ai_studio.create_primitive", text="Torus")
+            op.object_type = 'TORUS'
+            op = row.operator("ai_studio.create_primitive", text="Triangle")
+            op.object_type = 'TRIANGLE'
+            op = row.operator("ai_studio.create_primitive", text="Monkey")
+            op.object_type = 'MONKEY'
 
         # MODEL SETTINGS - collapsible section
         settings_header = layout.box()
@@ -1820,7 +1862,6 @@ class AIStudioPanel(bpy.types.Panel):
             row.prop(settings, "edit_rotation_x", text="X")
             row.prop(settings, "edit_rotation_y", text="Y")
             row.prop(settings, "edit_rotation_z", text="Z")
-            edit_box.label(text="Live Update: ON", icon='CHECKMARK')
 
             edit_box.separator()
             edit_box.label(text="SELECTED OBJECT GEOMETRY", icon='MOD_BUILD')
@@ -1855,29 +1896,27 @@ class AIStudioPanel(bpy.types.Panel):
 
         box = layout.box()
         box.label(text="COMMAND INPUT", icon='CONSOLE')
-        box.prop(settings, "command", text="")
+        command_row = box.row()
+        command_row.scale_y = 1.5
+        command_row.prop(settings, "command", text="")
         row = box.row(align=True)
         row.operator(
             "ai_studio.interpret_command",
             text="Interpret with Gemini",
             icon='WORLD'
         )
+        execute_interpretation_row = row.row(align=True)
+        execute_interpretation_row.enabled = bool(settings.interpretation)
+        execute_interpretation_row.operator(
+            "ai_studio.execute_interpretation",
+            text="Execute AI Interpretation",
+            icon='PLAY'
+        )
         row.operator(
             "ai_studio.execute",
             text="Execute Command",
             icon='PLAY'
         )
-
-        if settings.interpretation:
-            interpretation_box = box.box()
-            interpretation_box.label(text="GEMINI INTERPRETATION", icon='WORLD')
-            for line in settings.interpretation.split("\n"):
-                interpretation_box.label(text=line[:240])
-            interpretation_box.operator(
-                "ai_studio.execute_interpretation",
-                text="Execute AI Interpretation",
-                icon='PLAY'
-            )
 
         history_box = layout.box()
         history_box.prop(
@@ -1913,7 +1952,7 @@ class AIStudioPanel(bpy.types.Panel):
         history_box.prop(
             settings,
             "show_version_history",
-            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.30.0",
+            text=f"LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | {ADDON_VERSION} | {LAST_UPDATE}",
             icon='TRIA_DOWN' if settings.show_version_history else 'TRIA_RIGHT',
             emboss=False
         )
@@ -1931,7 +1970,7 @@ class AIStudioPanel(bpy.types.Panel):
         credits.label(text="3D AI STUDIO Development")
 
         layout.separator()
-        layout.label(text="3D AI STUDIO | Version 1.30.0")
+        layout.label(text=f"3D AI STUDIO | Version {ADDON_VERSION} | Last Update: {LAST_UPDATE}")
 
 
 # ==================================================
