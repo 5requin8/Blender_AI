@@ -22,7 +22,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | 6 | **Set Metallic** | Metalik değerini 0–1 aralığında ayarlama | Başarılı |
 | 7 | **Set Roughness** | Pürüzlülük değerini 0–1 aralığında ayarlama | Başarılı |
 | 8 | **Set Emission Color** | Principled BSDF emisyon rengini ayarlama | Başarılı |
-| 9 | **Set Emission Strength** | Emisyon gücünü sıfır veya pozitif değerle ayarlama | Bekliyor |
+| 9 | **Set Emission Strength** | Emisyon gücünü sıfır veya pozitif değerle ayarlama | Başarılı |
 | 10 | **List Materials** | Blender veri tabanındaki malzemeleri listeleme | Bekliyor |
 
 ### B. Gelişmiş malzeme yönetimi ve yüzey ayarları
