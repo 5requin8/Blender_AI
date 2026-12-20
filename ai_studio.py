@@ -2,15 +2,15 @@ bl_info = {
     "name": "3D AI STUDIO",
     "author": "Yusuf KALDIR",
     "maintainer": "Yusuf KALDIR",
-    "version": (1, 31, 0),
+    "version": (1, 32, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > 3D AI",
-    "description": "1.31.0 Update / Güncelleme:\n• Added ten object and collection operations to the Gemini AI command engine / Gemini AI komut motoruna on nesne ve koleksiyon işlemi eklendi",
+    "description": "1.32.0 Update / Güncelleme:\n• Added ten hierarchy, modifier, visibility and collection operations to the Gemini AI command engine / Gemini AI komut motoruna hiyerarşi, modifier, görünürlük ve koleksiyon işlemleri eklendi",
     "category": "3D View",
 }
 
 ADDON_VERSION = ".".join(str(value) for value in bl_info["version"])
-LAST_UPDATE = "20.12.2026 15:37 TRT"
+LAST_UPDATE = "20.12.2026 09:00 TRT"
 
 import bpy
 import math
@@ -1253,6 +1253,16 @@ Desteklenen action değerleri:
 - set_dimensions: nesne boyutlarını ayarlama
 - move_to_collection: nesneyi aktif koleksiyona taşıma
 - create_collection: yeni koleksiyon oluşturma
+- set_parent: nesneye üst nesne (parent) atama
+- clear_parent: nesnenin parent bağlantısını kaldırma
+- add_modifier: nesneye modifier ekleme
+- apply_modifier: modifier uygulama
+- remove_modifier: modifier kaldırma
+- set_modifier_property: modifier ayarını değiştirme
+- set_viewport_visibility: görünümde görünürlüğü ayarlama
+- set_render_visibility: render görünürlüğünü ayarlama
+- rename_collection: koleksiyon adını değiştirme
+- delete_collection: boş koleksiyonu silme
 - unknown: desteklenmeyen veya belirsiz komut
 
 create için object_type şu değerlerden biri olmalı: CUBE, SPHERE, CYLINDER, CONE, TORUS, TRIANGLE, MONKEY.
@@ -1262,7 +1272,7 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
 
 Çıktı TAM OLARAK şu JSON alanlarını içermeli:
 {
-  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|join|separate|shade_smooth|apply_transform|reset_transform|set_origin|mirror|set_dimensions|move_to_collection|create_collection|unknown",
+  "action": "create|select|move|resize|rename|delete|duplicate|duplicate_move|rotate|hide|unhide|focus|info|count|list|join|separate|shade_smooth|apply_transform|reset_transform|set_origin|mirror|set_dimensions|move_to_collection|create_collection|set_parent|clear_parent|add_modifier|apply_modifier|remove_modifier|set_modifier_property|set_viewport_visibility|set_render_visibility|rename_collection|delete_collection|unknown",
   "target": "ACTIVE_OBJECT|NAMED_OBJECT|NONE",
   "target_object": "... veya null",
   "object_type": "CUBE|SPHERE|CYLINDER|CONE|TORUS|TRIANGLE|MONKEY veya null",
@@ -1275,6 +1285,13 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
   "separate_mode": "LOOSE|SELECTED",
   "origin_type": "ORIGIN_GEOMETRY|ORIGIN_CURSOR|ORIGIN_CENTER_OF_MASS|ORIGIN_CENTER_OF_VOLUME",
   "collection_name": "Koleksiyon adı veya null",
+  "new_name": "Yeni nesne veya koleksiyon adı veya null",
+  "parent_object": "Parent nesne adı veya null",
+  "modifier_type": "BEVEL|SUBSURF|SOLIDIFY|ARRAY|MIRROR|BOOLEAN|DECIMATE|REMESH|WIREFRAME veya null",
+  "modifier_name": "Modifier adı veya null",
+  "modifier_property": "Modifier ayar özelliği veya null",
+  "modifier_value": "Sayı, metin veya boolean değer veya null",
+  "visible": true,
   "apply_location": true,
   "apply_rotation": true,
   "apply_scale": true,
@@ -1318,7 +1335,7 @@ Kullanıcı komutu:
             if not required.issubset(data.keys()):
                 raise ValueError("Gemini JSON alanları eksik.")
 
-            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "join", "separate", "shade_smooth", "apply_transform", "reset_transform", "set_origin", "mirror", "set_dimensions", "move_to_collection", "create_collection", "unknown"}
+            allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "join", "separate", "shade_smooth", "apply_transform", "reset_transform", "set_origin", "mirror", "set_dimensions", "move_to_collection", "create_collection", "set_parent", "clear_parent", "add_modifier", "apply_modifier", "remove_modifier", "set_modifier_property", "set_viewport_visibility", "set_render_visibility", "rename_collection", "delete_collection", "unknown"}
             if data["action"] not in allowed_actions:
                 raise ValueError("Geçersiz action değeri: " + str(data["action"]))
             if not isinstance(data["confidence"], (int, float)):
@@ -1703,6 +1720,128 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                 context.scene.collection.children.link(collection)
                 result = "Yeni koleksiyon oluşturuldu: " + collection.name
 
+            elif action == "set_parent":
+                obj = resolve_target()
+                parent_name = data.get("parent_object")
+                if not isinstance(parent_name, str) or not parent_name.strip():
+                    raise ValueError("Parent nesne adı belirtilmelidir.")
+                parent_obj = bpy.data.objects.get(parent_name.strip())
+                if parent_obj is None or parent_obj == obj:
+                    raise ValueError("Geçerli ve farklı bir parent nesne bulunamadı.")
+                ancestor = parent_obj
+                while ancestor is not None:
+                    if ancestor == obj:
+                        raise ValueError("Döngüsel parent ilişkisi oluşturulamaz.")
+                    ancestor = ancestor.parent
+                world_matrix = obj.matrix_world.copy()
+                obj.parent = parent_obj
+                obj.matrix_world = world_matrix
+                result = obj.name + " nesnesinin parent nesnesi " + parent_obj.name + " olarak ayarlandı."
+
+            elif action == "clear_parent":
+                obj = resolve_target()
+                if obj.parent is None:
+                    result = obj.name + " nesnesinin parent bağlantısı zaten yok."
+                else:
+                    old_parent = obj.parent.name
+                    world_matrix = obj.matrix_world.copy()
+                    obj.parent = None
+                    obj.matrix_world = world_matrix
+                    result = obj.name + " nesnesinin " + old_parent + " parent bağlantısı kaldırıldı."
+
+            elif action == "add_modifier":
+                obj = resolve_target()
+                modifier_type = str(data.get("modifier_type") or "").upper()
+                allowed_modifiers = {"BEVEL", "SUBSURF", "SOLIDIFY", "ARRAY", "MIRROR", "BOOLEAN", "DECIMATE", "REMESH", "WIREFRAME"}
+                if modifier_type not in allowed_modifiers:
+                    raise ValueError("Desteklenmeyen modifier türü.")
+                modifier = obj.modifiers.new(name=modifier_type.title(), type=modifier_type)
+                result = obj.name + " nesnesine " + modifier.name + " modifier eklendi."
+
+            elif action in {"apply_modifier", "remove_modifier", "set_modifier_property"}:
+                obj = resolve_target()
+                modifier_name = data.get("modifier_name")
+                if isinstance(modifier_name, str) and modifier_name.strip():
+                    modifier = obj.modifiers.get(modifier_name.strip())
+                else:
+                    modifier = obj.modifiers[-1] if len(obj.modifiers) else None
+                if modifier is None:
+                    raise ValueError("Belirtilen nesnede uygun modifier bulunamadı.")
+                if action == "apply_modifier":
+                    bpy.ops.object.select_all(action="DESELECT")
+                    obj.select_set(True)
+                    context.view_layer.objects.active = obj
+                    bpy.ops.object.modifier_apply(modifier=modifier.name)
+                    result = obj.name + " nesnesindeki " + modifier.name + " modifier uygulandı."
+                elif action == "remove_modifier":
+                    removed_name = modifier.name
+                    obj.modifiers.remove(modifier)
+                    result = obj.name + " nesnesinden " + removed_name + " modifier kaldırıldı."
+                else:
+                    property_name = str(data.get("modifier_property") or "")
+                    allowed_properties = {
+                        "width", "segments", "profile", "limit_method",
+                        "levels", "render_levels", "thickness", "offset",
+                        "count", "relative_offset_displace", "constant_offset_displace",
+                        "use_axis", "ratio", "octree_depth", "thresh",
+                        "use_smooth_shade", "show_viewport", "show_render"
+                    }
+                    if property_name not in allowed_properties or not hasattr(modifier, property_name):
+                        raise ValueError("Bu modifier özelliği desteklenmiyor.")
+                    value = data.get("modifier_value")
+                    if isinstance(value, bool):
+                        converted = value
+                    elif isinstance(value, (int, float)) and math.isfinite(float(value)):
+                        current_value = getattr(modifier, property_name)
+                        converted = int(value) if isinstance(current_value, int) else float(value)
+                    elif isinstance(value, str):
+                        converted = value
+                    else:
+                        raise ValueError("Modifier değeri sayı, metin veya boolean olmalı.")
+                    setattr(modifier, property_name, converted)
+                    result = obj.name + " nesnesindeki " + modifier.name + "." + property_name + " değeri güncellendi."
+
+            elif action == "set_viewport_visibility":
+                obj = resolve_target(allow_hidden_fallback=True)
+                visible = data.get("visible")
+                if not isinstance(visible, bool):
+                    raise ValueError("visible alanı true veya false olmalı.")
+                obj.hide_set(not visible)
+                result = obj.name + (" görünümde görünür yapıldı." if visible else " görünümde gizlendi.")
+
+            elif action == "set_render_visibility":
+                obj = resolve_target(allow_hidden_fallback=True)
+                visible = data.get("visible")
+                if not isinstance(visible, bool):
+                    raise ValueError("visible alanı true veya false olmalı.")
+                obj.hide_render = not visible
+                result = obj.name + (" render için görünür yapıldı." if visible else " render dışında bırakıldı.")
+
+            elif action == "rename_collection":
+                collection_name = data.get("collection_name")
+                new_name = data.get("new_name")
+                if not isinstance(collection_name, str) or not collection_name.strip():
+                    raise ValueError("Mevcut koleksiyon adı belirtilmelidir.")
+                if not isinstance(new_name, str) or not new_name.strip():
+                    raise ValueError("Yeni koleksiyon adı belirtilmelidir.")
+                collection = bpy.data.collections.get(collection_name.strip())
+                if collection is None:
+                    raise ValueError("Koleksiyon bulunamadı: " + collection_name)
+                collection.name = new_name.strip()[:63]
+                result = "Koleksiyon adı " + collection.name + " olarak değiştirildi."
+
+            elif action == "delete_collection":
+                collection_name = data.get("collection_name")
+                if not isinstance(collection_name, str) or not collection_name.strip():
+                    raise ValueError("Silinecek koleksiyon adı belirtilmelidir.")
+                collection = bpy.data.collections.get(collection_name.strip())
+                if collection is None:
+                    raise ValueError("Koleksiyon bulunamadı: " + collection_name)
+                if len(collection.objects) or len(collection.children):
+                    raise ValueError("Koleksiyon boş değil. Nesne veya alt koleksiyon içeren koleksiyonlar silinmez.")
+                bpy.data.collections.remove(collection)
+                result = collection_name.strip() + " koleksiyonu silindi."
+
             else:
                 raise ValueError("Desteklenmeyen veya belirsiz AI komutu: " + action)
 
@@ -1861,10 +2000,6 @@ class AIStudioPanel(bpy.types.Panel):
         layout = self.layout
         settings = context.scene.ai_studio_settings
         sync_active_mesh_for_panel(context, settings)
-
-        header = layout.box()
-        header.label(text="3D AI STUDIO", icon='MODIFIER')
-        header.label(text="Modeling Engine: Ready", icon='CHECKMARK')
 
         # MODELING ENGINE - collapsible section, closed by default.
         modeling_header = layout.box()
@@ -2087,8 +2222,7 @@ class AIStudioPanel(bpy.types.Panel):
 
         credits = layout.box()
         credits.label(text="DEVELOPER INFORMATION", icon='INFO')
-        credits.label(text="Maintainer: Yusuf KALDIR")
-        credits.label(text="3D AI STUDIO Development")
+        credits.label(text="Developer: Yusuf KALDIR")
 
         layout.separator()
         layout.label(text=f"3D AI STUDIO | Version {ADDON_VERSION} | Last Update: {LAST_UPDATE}")
@@ -2126,7 +2260,7 @@ def register():
         bpy.app.handlers.depsgraph_update_post.append(_active_mesh_selection_watcher)
     global _LAST_ACTIVE_OBJECT_POINTER
     _LAST_ACTIVE_OBJECT_POINTER = None
-    print("3D AI STUDIO VERSION 1.31.0 READY!")
+    print("3D AI STUDIO VERSION " + ADDON_VERSION + " READY!")
 
 
 # ==================================================
