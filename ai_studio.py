@@ -2,10 +2,10 @@ bl_info = {
     "name": "3D AI STUDIO",
     "author": "Yusuf KALDIR",
     "maintainer": "Yusuf KALDIR",
-    "version": (1, 24, 0),
+    "version": (1, 26, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > 3D AI",
-    "description": "1.24.0 Update / Güncelleme:\n• Removed Command Result panel / Komut Sonucu paneli kaldırıldı\n• Added collapsible Command History and Model Settings / Komut Geçmişi ve Model Ayarları açılır-kapanır yapıldı\n• Added Turkish and English update notes / Türkçe ve İngilizce sürüm notları eklendi\n• Added GitHub update checker and installer / GitHub güncelleme kontrolü ve yükleyicisi eklendi",
+    "description": "1.26.0 Update / Güncelleme:\n• Added an in-addon Gemini API connection test / Eklenti içine Gemini API bağlantı testi eklendi",
     "category": "3D View",
 }
 
@@ -16,6 +16,29 @@ import os
 import tempfile
 import urllib.request
 from datetime import datetime
+import sys
+import site
+
+
+# ==================================================
+# GEMINI SDK ENVIRONMENT
+# ==================================================
+
+def ensure_gemini_sdk_path():
+    """Make the current Windows user-site packages visible to Blender Python."""
+    try:
+        user_site = site.getusersitepackages()
+        if isinstance(user_site, str) and os.path.isdir(user_site):
+            if user_site not in sys.path:
+                sys.path.insert(0, user_site)
+            return True
+    except (AttributeError, OSError, TypeError):
+        pass
+    return False
+
+
+# Add the user's Python packages to Blender's import path when available.
+GEMINI_USER_SITE_AVAILABLE = ensure_gemini_sdk_path()
 
 
 # ==================================================
@@ -74,7 +97,7 @@ def add_ai_metadata(obj, object_type, prompt):
     obj["ai_type"] = object_type
     obj["ai_prompt"] = prompt
     obj["ai_engine"] = "3D AI STUDIO"
-    obj["ai_version"] = "1.24.0"
+    obj["ai_version"] = "1.26.0"
     obj["ai_author"] = "Yusuf KALDIR"
     obj["ai_created"] = datetime.now().isoformat()
 
@@ -612,7 +635,7 @@ def _rebuild_active_geometry(context, geometry_type):
 
         if obj.get("ai_generated", False):
             obj["ai_type"] = geometry_type
-            obj["ai_version"] = "1.24.0"
+            obj["ai_version"] = "1.26.0"
             obj["ai_author"] = "Yusuf KALDIR"
 
         if obj.get("ai_generated", False):
@@ -1038,6 +1061,59 @@ class AIStudioRebuildSelectedPrimitive(bpy.types.Operator):
 
 
 # ==================================================
+# 14. GEMINI API CONNECTION TEST
+# ==================================================
+
+GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite"
+
+
+class AIStudioTestGeminiConnection(bpy.types.Operator):
+    bl_idname = "ai_studio.test_gemini_connection"
+    bl_label = "Test Gemini API Connection"
+    bl_description = "Send a safe test prompt to Google Gemini and verify the API connection"
+
+    def execute(self, context):
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            self.report(
+                {'ERROR'},
+                "GEMINI_API_KEY environment variable was not found. Set it in Windows and restart Blender."
+            )
+            return {'CANCELLED'}
+
+        if not ensure_gemini_sdk_path():
+            self.report({'ERROR'}, "Python user-site package folder is unavailable.")
+            return {'CANCELLED'}
+
+        try:
+            from google import genai
+        except Exception as error:
+            self.report({'ERROR'}, "Gemini SDK could not be imported: " + str(error))
+            return {'CANCELLED'}
+
+        try:
+            client = genai.Client(api_key=api_key)
+            response = client.models.generate_content(
+                model=GEMINI_DEFAULT_MODEL,
+                contents="Yanıt olarak yalnızca GEMINI API CONNECTION SUCCESS yaz."
+            )
+            response_text = getattr(response, "text", None)
+            if not response_text or not response_text.strip():
+                self.report({'ERROR'}, "Gemini responded, but the response was empty.")
+                return {'CANCELLED'}
+
+            self.report({'INFO'}, "Gemini API connection successful | Model: " + GEMINI_DEFAULT_MODEL)
+            print("3D AI STUDIO: GEMINI API CONNECTION SUCCESS | Model: " + GEMINI_DEFAULT_MODEL)
+            return {'FINISHED'}
+
+        except Exception as error:
+            # Never include or print the API key in error messages.
+            message = str(error).replace(api_key, "[REDACTED]")
+            self.report({'ERROR'}, "Gemini API connection failed: " + message[:220])
+            return {'CANCELLED'}
+
+
+# ==================================================
 # 14. ADD-ON PREFERENCES: GITHUB UPDATER
 # ==================================================
 
@@ -1146,6 +1222,10 @@ class AIStudioAddonPreferences(bpy.types.AddonPreferences):
 
     def draw(self, context):
         layout = self.layout
+        layout.label(text="3D AI STUDIO | Gemini API", icon='WORLD')
+        layout.label(text="Model: " + GEMINI_DEFAULT_MODEL)
+        layout.operator("ai_studio.test_gemini_connection", icon='URL')
+        layout.separator()
         layout.label(text="3D AI STUDIO | GitHub Update Manager", icon='URL')
         layout.label(text="Repository: github.com/" + GITHUB_REPOSITORY)
         layout.operator("ai_studio.check_for_updates", icon='FILE_REFRESH')
@@ -1359,23 +1439,17 @@ class AIStudioPanel(bpy.types.Panel):
         history_box.prop(
             settings,
             "show_version_history",
-            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.24.0",
+            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.26.0",
             icon='TRIA_DOWN' if settings.show_version_history else 'TRIA_RIGHT',
             emboss=False
         )
         if settings.show_version_history:
             history_col = history_box.column(align=True)
             history_col.label(text="TÜRKÇE")
-            history_col.label(text="• Komut Sonucu paneli kaldırıldı.")
-            history_col.label(text="• Komut Geçmişi ve Model Ayarları açılır-kapanır yapıldı.")
-            history_col.label(text="• Sürüm notları Türkçe ve İngilizce sunuluyor.")
-            history_col.label(text="• GitHub üzerinden güncelleme kontrolü ve yükleme eklendi.")
+            history_col.label(text="• Eklenti içine Gemini API bağlantı testi eklendi.")
             history_col.separator()
             history_col.label(text="ENGLISH")
-            history_col.label(text="• Removed the Command Result panel.")
-            history_col.label(text="• Made Command History and Model Settings collapsible.")
-            history_col.label(text="• Added Turkish and English release notes.")
-            history_col.label(text="• Added GitHub update checking and installation.")
+            history_col.label(text="• Added an in-addon Gemini API connection test.")
 
         credits = layout.box()
         credits.label(text="DEVELOPER INFORMATION", icon='INFO')
@@ -1383,7 +1457,7 @@ class AIStudioPanel(bpy.types.Panel):
         credits.label(text="3D AI STUDIO Development")
 
         layout.separator()
-        layout.label(text="3D AI STUDIO | Version 1.24.0")
+        layout.label(text="3D AI STUDIO | Version 1.26.0")
 
 
 # ==================================================
@@ -1392,6 +1466,7 @@ class AIStudioPanel(bpy.types.Panel):
 
 classes = (
     AIStudioAddonPreferences,
+    AIStudioTestGeminiConnection,
     AIStudioCheckForUpdates,
     AIStudioInstallUpdate,
     AIStudioProperties,
@@ -1414,7 +1489,7 @@ def register():
         bpy.app.handlers.depsgraph_update_post.append(_active_mesh_selection_watcher)
     global _LAST_ACTIVE_OBJECT_POINTER
     _LAST_ACTIVE_OBJECT_POINTER = None
-    print("3D AI STUDIO VERSION 1.24.0 READY!")
+    print("3D AI STUDIO VERSION 1.26.0 READY!")
 
 
 # ==================================================
