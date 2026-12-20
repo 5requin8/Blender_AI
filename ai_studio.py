@@ -2177,6 +2177,12 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
             return {'FINISHED'}
 
         except Exception as error:
+            try:
+                active_obj = context.view_layer.objects.active
+                if active_obj is not None and active_obj.mode == 'EDIT':
+                    bpy.ops.object.mode_set(mode='OBJECT')
+            except Exception:
+                pass
             settings.result = "Hata: " + str(error)
             self.report({'ERROR'}, settings.result[:220])
             return {'CANCELLED'}
