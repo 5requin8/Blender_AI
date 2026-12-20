@@ -2,10 +2,10 @@ bl_info = {
     "name": "3D AI STUDIO",
     "author": "Yusuf KALDIR",
     "maintainer": "Yusuf KALDIR",
-    "version": (1, 27, 0),
+    "version": (1, 29, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > 3D AI",
-    "description": "1.27.0 Update / Güncelleme:\n• Added Gemini model listing and selection / Gemini model listeleme ve seçme eklendi",
+    "description": "1.29.0 Update / Güncelleme:\n• Added controlled execution of Gemini-interpreted Blender commands / Gemini yorumlu Blender komutlarının kontrollü çalıştırılması eklendi",
     "category": "3D View",
 }
 
@@ -97,7 +97,7 @@ def add_ai_metadata(obj, object_type, prompt):
     obj["ai_type"] = object_type
     obj["ai_prompt"] = prompt
     obj["ai_engine"] = "3D AI STUDIO"
-    obj["ai_version"] = "1.27.0"
+    obj["ai_version"] = "1.29.0"
     obj["ai_author"] = "Yusuf KALDIR"
     obj["ai_created"] = datetime.now().isoformat()
 
@@ -635,7 +635,7 @@ def _rebuild_active_geometry(context, geometry_type):
 
         if obj.get("ai_generated", False):
             obj["ai_type"] = geometry_type
-            obj["ai_version"] = "1.27.0"
+            obj["ai_version"] = "1.29.0"
             obj["ai_author"] = "Yusuf KALDIR"
 
         if obj.get("ai_generated", False):
@@ -797,6 +797,12 @@ class AIStudioProperties(bpy.types.PropertyGroup):
     result: bpy.props.StringProperty(
         name="Result",
         default="AI Command Engine Ready"
+    )
+
+    interpretation: bpy.props.StringProperty(
+        name="Gemini Interpretation",
+        default="",
+        description="Structured JSON interpretation returned by Gemini; execute it with the dedicated safe execution button"
     )
 
     history: bpy.props.StringProperty(
@@ -997,7 +1003,8 @@ class AIStudioCreatePrimitive(bpy.types.Operator):
         return {'FINISHED'}
 
 
-# ==================================================# 13. SELECTED MESH EDITOR
+# ==================================================
+# 13. SELECTED MESH EDITOR
 # ==================================================
 
 class AIStudioRebuildSelectedPrimitive(bpy.types.Operator):
@@ -1176,8 +1183,270 @@ class AIStudioTestGeminiConnection(bpy.types.Operator):
             return {'CANCELLED'}
 
 
+class AIStudioInterpretCommand(bpy.types.Operator):
+    bl_idname = "ai_studio.interpret_command"
+    bl_label = "Interpret with Gemini"
+    bl_description = "Interpret the Turkish natural-language command with Gemini without executing it"
+
+    def execute(self, context):
+        settings = context.scene.ai_studio_settings
+        command = settings.command.strip()
+        if not command:
+            self.report({'ERROR'}, "Önce bir doğal dil komutu girin.")
+            return {'CANCELLED'}
+
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            self.report({'ERROR'}, "GEMINI_API_KEY bulunamadı. Windows ortam değişkenini kontrol edin.")
+            return {'CANCELLED'}
+
+        if not ensure_gemini_sdk_path():
+            self.report({'ERROR'}, "Python user-site package folder is unavailable.")
+            return {'CANCELLED'}
+
+        try:
+            from google import genai
+        except Exception as error:
+            self.report({'ERROR'}, "Gemini SDK could not be imported: " + str(error))
+            return {'CANCELLED'}
+
+        active = context.view_layer.objects.active
+        active_name = active.name if active is not None else None
+        active_type = active.type if active is not None else None
+
+        prompt = """
+Sen Blender 5.3 için 3D AI STUDIO adlı bir eklentinin doğal dil komut yorumlama katmanısın.
+Kullanıcının Türkçe komutunu YALNIZCA yapılandırılmış JSON verisine dönüştür.
+Bu aşamada hiçbir Blender işlemi yapma ve komutu çalıştırma.
+
+Desteklenen action değerleri:
+- create: yeni nesne oluşturma
+- select: nesne seçme
+- move: nesneyi belirli konuma taşıma
+- resize: nesnenin boyutlarını X Y Z olarak ayarlama
+- rename: nesnenin adını değiştirme
+- unknown: desteklenmeyen veya belirsiz komut
+
+create için object_type şu değerlerden biri olmalı: CUBE, SPHERE, CYLINDER, CONE, TORUS, TRIANGLE, MONKEY.
+Diğer action'larda target_object mümkünse nesne adı olmalı. Kullanıcı 'seçili nesne' diyorsa target_object değerini null bırak ve target='ACTIVE_OBJECT' kullan.
+Sayısal değerler sayı olmalı; belirtilmeyen değerler null olmalı.
+
+Çıktı TAM OLARAK şu JSON alanlarını içermeli:
+{
+  "action": "create|select|move|resize|rename|unknown",
+  "target": "ACTIVE_OBJECT|NAMED_OBJECT|NONE",
+  "target_object": "... veya null",
+  "object_type": "CUBE|SPHERE|CYLINDER|CONE|TORUS|TRIANGLE|MONKEY veya null",
+  "location": {"x": number_or_null, "y": number_or_null, "z": number_or_null},
+  "dimensions": {"x": number_or_null, "y": number_or_null, "z": number_or_null},
+  "new_name": "... veya null",
+  "confidence": number,
+  "explanation_tr": "kısa Türkçe açıklama"
+}
+JSON dışında hiçbir metin yazma.
+
+Mevcut aktif nesne bilgisi:
+active_object_name = %s
+active_object_type = %s
+
+Kullanıcı komutu:
+%s
+""" % (json.dumps(active_name, ensure_ascii=False), json.dumps(active_type), command)
+
+        try:
+            preferences = context.preferences.addons[__package__ or __name__].preferences
+            selected_model = preferences.gemini_model
+            client = genai.Client(api_key=api_key)
+            response = client.models.generate_content(
+                model=selected_model,
+                contents=prompt
+            )
+            response_text = getattr(response, "text", "") or ""
+            cleaned = response_text.strip()
+            if cleaned.startswith("```"):
+                lines = cleaned.splitlines()
+                if lines and lines[0].startswith("```"):
+                    lines = lines[1:]
+                if lines and lines[-1].strip() == "```":
+                    lines = lines[:-1]
+                cleaned = "\n".join(lines).strip()
+
+            data = json.loads(cleaned)
+            required = {
+                "action", "target", "target_object", "object_type",
+                "location", "dimensions", "new_name", "confidence", "explanation_tr"
+            }
+            if not required.issubset(data.keys()):
+                raise ValueError("Gemini JSON alanları eksik.")
+
+            allowed_actions = {"create", "select", "move", "resize", "rename", "unknown"}
+            if data["action"] not in allowed_actions:
+                raise ValueError("Geçersiz action değeri: " + str(data["action"]))
+            if not isinstance(data["confidence"], (int, float)):
+                raise ValueError("confidence sayısal olmalı.")
+            if not isinstance(data["explanation_tr"], str):
+                raise ValueError("explanation_tr metin olmalı.")
+
+            settings.interpretation = json.dumps(data, ensure_ascii=False, indent=2)
+            settings.result = "Gemini komutu yorumladı; henüz Blender'da çalıştırılmadı."
+            self.report({'INFO'}, "Gemini command interpretation successful | Model: " + selected_model)
+            print("3D AI STUDIO: Gemini interpretation successful")
+            return {'FINISHED'}
+
+        except json.JSONDecodeError as error:
+            settings.interpretation = "Gemini JSON parse error: " + str(error) + "\n\nRaw response:\n" + response_text[:3000]
+            self.report({'ERROR'}, "Gemini geçerli JSON döndürmedi.")
+            return {'CANCELLED'}
+        except Exception as error:
+            message = str(error).replace(api_key, "[REDACTED]")
+            settings.interpretation = "Interpretation error: " + message[:1000]
+            self.report({'ERROR'}, "Gemini command interpretation failed: " + message[:220])
+            return {'CANCELLED'}
+
+
 # ==================================================
-# 14. ADD-ON PREFERENCES: GITHUB UPDATER
+# 14. EXECUTE GEMINI INTERPRETATION SAFELY
+# ==================================================
+
+class AIStudioExecuteInterpretation(bpy.types.Operator):
+    bl_idname = "ai_studio.execute_interpretation"
+    bl_label = "Execute AI Interpretation"
+    bl_description = "Execute the validated Gemini interpretation using the supported Blender operations"
+
+    def execute(self, context):
+        settings = context.scene.ai_studio_settings
+        raw = settings.interpretation.strip()
+        if not raw:
+            self.report({'ERROR'}, "Önce Gemini ile bir komut yorumlayın.")
+            return {'CANCELLED'}
+
+        try:
+            data = json.loads(raw)
+        except Exception as error:
+            settings.result = "Hata: Yorumlama verisi geçerli JSON değil: " + str(error)
+            self.report({'ERROR'}, settings.result[:220])
+            return {'CANCELLED'}
+
+        if not isinstance(data, dict):
+            settings.result = "Hata: Yorumlama verisi JSON nesnesi olmalı."
+            self.report({'ERROR'}, settings.result)
+            return {'CANCELLED'}
+
+        action = str(data.get("action", "unknown")).lower()
+        allowed_types = {"CUBE", "SPHERE", "CYLINDER", "CONE", "TORUS", "TRIANGLE", "MONKEY"}
+
+        def get_vector(key):
+            value = data.get(key)
+            if not isinstance(value, dict):
+                raise ValueError(key + " alanı geçersiz.")
+            result = {}
+            for axis in "xyz":
+                component = value.get(axis)
+                if component is None:
+                    result[axis] = None
+                elif isinstance(component, (int, float)) and math.isfinite(float(component)):
+                    result[axis] = float(component)
+                else:
+                    raise ValueError(key + "." + axis + " sayısal veya null olmalı.")
+            return result
+
+        def resolve_target():
+            target = str(data.get("target", "NONE")).upper()
+            target_name = data.get("target_object")
+            if target == "ACTIVE_OBJECT":
+                obj = context.view_layer.objects.active
+            elif target == "NAMED_OBJECT":
+                if not isinstance(target_name, str) or not target_name.strip():
+                    raise ValueError("Hedef nesne adı belirtilmemiş.")
+                obj = bpy.data.objects.get(target_name.strip())
+            else:
+                raise ValueError("Bu işlem için hedef nesne ACTIVE_OBJECT veya NAMED_OBJECT olmalı.")
+            if obj is None:
+                raise ValueError("Hedef nesne bulunamadı.")
+            if obj.type != 'MESH':
+                raise ValueError("Bu sürümde hedef nesne Mesh olmalı.")
+            return obj
+
+        try:
+            if action == "create":
+                object_type = str(data.get("object_type") or "").upper()
+                if object_type not in allowed_types:
+                    raise ValueError("Desteklenmeyen nesne türü: " + object_type)
+                location = get_vector("location")
+                dimensions = get_vector("dimensions")
+                supplied_dimensions = [dimensions[a] for a in "xyz" if dimensions[a] is not None]
+                if any(value <= 0 for value in supplied_dimensions):
+                    raise ValueError("Nesne boyutları sıfırdan büyük olmalı.")
+                name = generate_object_name(object_type)
+                obj = create_ai_primitive(object_type, name)
+                if obj is None:
+                    raise RuntimeError("Blender nesneyi oluşturamadı.")
+                if any(location[a] is not None for a in "xyz"):
+                    current = tuple(float(v) for v in obj.location)
+                    obj.location = tuple(location[a] if location[a] is not None else current[i] for i, a in enumerate("xyz"))
+                if any(dimensions[a] is not None for a in "xyz"):
+                    current = tuple(float(v) for v in obj.dimensions)
+                    new_dimensions = tuple(dimensions[a] if dimensions[a] is not None else current[i] for i, a in enumerate("xyz"))
+                    if min(new_dimensions) <= 0:
+                        raise ValueError("Nesne boyutları sıfırdan büyük olmalı.")
+                    obj.dimensions = new_dimensions
+                bpy.ops.object.select_all(action='DESELECT')
+                obj.select_set(True)
+                context.view_layer.objects.active = obj
+                result = obj.name + " Blender sahnesinde oluşturuldu."
+
+            elif action == "select":
+                obj = resolve_target()
+                bpy.ops.object.select_all(action='DESELECT')
+                obj.select_set(True)
+                context.view_layer.objects.active = obj
+                result = obj.name + " seçildi."
+
+            elif action == "move":
+                obj = resolve_target()
+                location = get_vector("location")
+                if all(location[a] is None for a in "xyz"):
+                    raise ValueError("Taşıma için en az bir konum değeri gerekli.")
+                current = tuple(float(v) for v in obj.location)
+                obj.location = tuple(location[a] if location[a] is not None else current[i] for i, a in enumerate("xyz"))
+                result = obj.name + " yeni konumuna taşındı."
+
+            elif action == "resize":
+                obj = resolve_target()
+                dimensions = get_vector("dimensions")
+                if all(dimensions[a] is None for a in "xyz"):
+                    raise ValueError("Boyutlandırma için en az bir boyut değeri gerekli.")
+                current = tuple(float(v) for v in obj.dimensions)
+                new_dimensions = tuple(dimensions[a] if dimensions[a] is not None else current[i] for i, a in enumerate("xyz"))
+                if min(new_dimensions) <= 0:
+                    raise ValueError("Nesne boyutları sıfırdan büyük olmalı.")
+                obj.dimensions = new_dimensions
+                result = obj.name + " boyutlandırıldı."
+
+            elif action == "rename":
+                obj = resolve_target()
+                new_name = data.get("new_name")
+                if not isinstance(new_name, str) or not new_name.strip():
+                    raise ValueError("Yeni nesne adı belirtilmemiş.")
+                obj.name = new_name.strip()[:63]
+                result = "Nesnenin adı " + obj.name + " olarak değiştirildi."
+
+            else:
+                raise ValueError("Desteklenmeyen veya belirsiz AI komutu: " + action)
+
+            settings.result = result
+            add_command_history(settings, settings.command, result)
+            self.report({'INFO'}, result)
+            return {'FINISHED'}
+
+        except Exception as error:
+            settings.result = "Hata: " + str(error)
+            self.report({'ERROR'}, settings.result[:220])
+            return {'CANCELLED'}
+
+
+# ==================================================
+# 15. ADD-ON PREFERENCES: GITHUB UPDATER
 # ==================================================
 
 GITHUB_REPOSITORY = "5requin8/Blender_AI"
@@ -1470,11 +1739,28 @@ class AIStudioPanel(bpy.types.Panel):
         box = layout.box()
         box.label(text="COMMAND INPUT", icon='CONSOLE')
         box.prop(settings, "command", text="")
-        box.operator(
+        row = box.row(align=True)
+        row.operator(
+            "ai_studio.interpret_command",
+            text="Interpret with Gemini",
+            icon='WORLD'
+        )
+        row.operator(
             "ai_studio.execute",
             text="Execute Command",
             icon='PLAY'
         )
+
+        if settings.interpretation:
+            interpretation_box = box.box()
+            interpretation_box.label(text="GEMINI INTERPRETATION", icon='WORLD')
+            for line in settings.interpretation.split("\n"):
+                interpretation_box.label(text=line[:240])
+            interpretation_box.operator(
+                "ai_studio.execute_interpretation",
+                text="Execute AI Interpretation",
+                icon='PLAY'
+            )
 
         history_box = layout.box()
         history_box.prop(
@@ -1510,17 +1796,17 @@ class AIStudioPanel(bpy.types.Panel):
         history_box.prop(
             settings,
             "show_version_history",
-            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.27.0",
+            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.29.0",
             icon='TRIA_DOWN' if settings.show_version_history else 'TRIA_RIGHT',
             emboss=False
         )
         if settings.show_version_history:
             history_col = history_box.column(align=True)
             history_col.label(text="TÜRKÇE")
-            history_col.label(text="• Gemini model listeleme ve seçme eklendi.")
+            history_col.label(text="• Gemini yorumlu Blender komutlarının kontrollü çalıştırılması eklendi.")
             history_col.separator()
             history_col.label(text="ENGLISH")
-            history_col.label(text="• Added Gemini model listing and selection.")
+            history_col.label(text="• Added controlled execution of Gemini-interpreted Blender commands.")
 
         credits = layout.box()
         credits.label(text="DEVELOPER INFORMATION", icon='INFO')
@@ -1528,7 +1814,7 @@ class AIStudioPanel(bpy.types.Panel):
         credits.label(text="3D AI STUDIO Development")
 
         layout.separator()
-        layout.label(text="3D AI STUDIO | Version 1.27.0")
+        layout.label(text="3D AI STUDIO | Version 1.29.0")
 
 
 # ==================================================
@@ -1539,6 +1825,8 @@ classes = (
     AIStudioAddonPreferences,
     AIStudioRefreshGeminiModels,
     AIStudioTestGeminiConnection,
+    AIStudioInterpretCommand,
+    AIStudioExecuteInterpretation,
     AIStudioCheckForUpdates,
     AIStudioInstallUpdate,
     AIStudioProperties,
@@ -1561,7 +1849,7 @@ def register():
         bpy.app.handlers.depsgraph_update_post.append(_active_mesh_selection_watcher)
     global _LAST_ACTIVE_OBJECT_POINTER
     _LAST_ACTIVE_OBJECT_POINTER = None
-    print("3D AI STUDIO VERSION 1.27.0 READY!")
+    print("3D AI STUDIO VERSION 1.29.0 READY!")
 
 
 # ==================================================
