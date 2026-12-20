@@ -8,7 +8,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 - **İşletim sistemi:** Windows 11
 - **Yapay zekâ:** Google Gemini
 - **Test yöntemi:** Interpret with Gemini ve Execute AI Interpretation.
-- **Rapor durumu:** 5/20 test kullanıcı tarafından başarılı olarak doğrulandı; kalan 15 test bekliyor.
+- **Rapor durumu:** 20/20 test kullanıcı tarafından başarılı olarak doğrulandı.
 
 ### A. Malzeme oluşturma ve atama işlemleri
 
@@ -43,6 +43,25 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 ## Test özeti
 
 - 1.33.0 sürümüne 20 yeni AI malzeme işlemi eklendi.
-- 5 test kullanıcı tarafından Blender 5.3 üzerinde başarılı olarak doğrulandı; kalan 15 test bekliyor.
+- 20 testin tamamı kullanıcı tarafından Blender 5.3 üzerinde başarılı olarak doğrulandı.
 - Test sonuçları geldikçe yalnızca doğrulanan sonuçlar güncellenecektir.
 - Önceki sürümlerin testleri bu rapora tekrar eklenmemiştir.
+
+
+## 1.34.0 – Arayüz Düzenleme Testleri
+
+- **Blender:** 5.3
+- **Sürüm kapsamı:** Panel arayüzü ve komut giriş alanı
+- **Test yöntemi:** Blender eklenti panelinde görsel kontrol
+- **Rapor durumu:** 0/3 test başarılı olarak doğrulandı; testler bekliyor.
+
+| No. | Test başlığı | Uygulama / kontrol | Sonuç |
+|---:|---|---|---|
+| 1 | Son sürüm bilgisi alanını kaldırma | LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ açılır alanının panelde bulunmadığını doğrulama | Bekliyor |
+| 2 | Saat bilgisinden TRT ibaresini kaldırma | Son güncelleme saatinin yanında TRT yazmadığını doğrulama | Bekliyor |
+| 3 | Komut giriş alanını genişletme | COMMAND INPUT alanının önceki hâline göre yaklaşık iki satır daha yüksek olduğunu doğrulama | Bekliyor |
+
+## 1.34.0 test özeti
+
+- Üç arayüz düzenlemesi eklendi.
+- Test sonuçları kullanıcı doğrulaması geldikçe güncellenecektir.
