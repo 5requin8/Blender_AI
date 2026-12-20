@@ -2,42 +2,45 @@
 
 Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklentisi.
 
-## 1.31.0 – Test ve Doğrulama Raporu
+## 1.32.0 – Test ve Doğrulama Raporu
 
 - **Blender:** 5.3
 - **İşletim sistemi:** Windows 11
 - **Yapay zekâ:** Google Gemini
 - **Test yöntemi:** Interpret with Gemini ve Execute AI Interpretation.
-- **Rapor kaynağı:** Blender ortamında gerçekleştirilen testler ve kullanıcı tarafından bildirilen sonuçlar.
+- **Rapor durumu:** Geliştirme tamamlandı; Blender içi kullanıcı testleri henüz yapılmadı.
 
-### A. Nesne işlemleri
-
-| No. | Test başlığı | Uygulama / kontrol | Sonuç |
-|---:|---|---|---|
-| 1 | **Join Objects** | İki Mesh nesnesini birleştirme ve Küp_A nesnesini aktif tutma | Başarılı sonuç alınmıştır. |
-| 2 | **Separate Objects** | Birleşik Mesh nesnesini bağlantısız parçalara ayırma | Başarılı sonuç alınmıştır. |
-| 3 | **Shade Smooth** | Seçili nesnenin yüzeylerine yumuşak gölgelendirme uygulama | Başarılı sonuç alınmıştır. |
-| 4 | **Apply Transform** | Konum, döndürme ve ölçek dönüşümlerini geometriye uygulama | Başarılı sonuç alınmıştır. |
-| 5 | **Reset Transform** | Konum ve döndürmeyi sıfırlama, ölçeği 1 değerine döndürme | Başarılı sonuç alınmıştır. |
-| 6 | **Set Origin** | Nesnenin origin noktasını geometrinin merkezine taşıma | Başarılı sonuç alınmıştır. |
-| 7 | **Mirror Object** | Nesneyi X ekseninde aynalama | Başarılı sonuç alınmıştır. |
-| 8 | **Set Dimensions** | Nesne boyutlarını X=3, Y=2, Z=1 olarak ayarlama | Başarılı sonuç alınmıştır. |
-
-### B. Koleksiyon işlemleri
+### A. Nesne hiyerarşisi ve modifier işlemleri
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
-| 9 | **Move to Active Collection** | Seçili nesneyi aktif koleksiyona taşıma ve Outliner'da doğrulama | Başarılı sonuç alınmıştır. |
-| 10 | **Create Collection** | Yeni_Koleksiyon adlı koleksiyon oluşturma ve sahneye bağlama | Başarılı sonuç alınmıştır. |
+| 1 | **Set Parent** | Bir nesneyi başka bir nesneye parent olarak bağlama; dünya konumunu koruma | Test bekliyor |
+| 2 | **Clear Parent** | Nesnenin parent bağlantısını kaldırma; dünya konumunu koruma | Test bekliyor |
+| 3 | **Add Modifier** | Seçili nesneye desteklenen modifier türlerinden birini ekleme | Test bekliyor |
+| 4 | **Apply Modifier** | Adı belirtilen veya son eklenen modifier'ı uygulama | Test bekliyor |
+| 5 | **Remove Modifier** | Adı belirtilen veya son eklenen modifier'ı kaldırma | Test bekliyor |
+| 6 | **Set Modifier Property** | Desteklenen modifier ayarlarından birinin değerini değiştirme | Test bekliyor |
+
+### B. Görünürlük ve koleksiyon işlemleri
+
+| No. | Test başlığı | Uygulama / kontrol | Sonuç |
+|---:|---|---|---|
+| 7 | **Set Viewport Visibility** | Nesnenin viewport görünürlüğünü true/false ile değiştirme | Test bekliyor |
+| 8 | **Set Render Visibility** | Nesnenin render görünürlüğünü true/false ile değiştirme | Test bekliyor |
+| 9 | **Rename Collection** | Var olan koleksiyonun adını değiştirme | Test bekliyor |
+| 10 | **Delete Collection** | Yalnızca boş koleksiyonu silme; dolu koleksiyonun korunmasını doğrulama | Test bekliyor |
+
+### C. Panel arayüzü
+
+| No. | Test başlığı | Uygulama / kontrol | Sonuç |
+|---:|---|---|---|
+| 11 | **Panel Header Removal** | Üstteki “3D AI STUDIO” ve “Modeling Engine: Ready” satırlarının görünmediğini kontrol etme | Test bekliyor |
+| 12 | **Developer Information** | Bölümde yalnızca “Developer: Yusuf KALDIR” satırının bulunduğunu kontrol etme | Test bekliyor |
 
 ## Test özeti
 
-- 1.31.0 sürümüne eklenen 10 komut işleminin tamamı Blender 5.3 ortamında kullanıcı tarafından test edilmiştir.
-- **10/10 test başarılı** olarak bildirilmiştir.
-
-### Sürüm kapsamı ve notlar
-
-- Bu rapor yalnızca 1.31.0 sürümünde eklenen on nesne ve koleksiyon işlemini kapsar.
+- 1.32.0 sürümünde 10 yeni AI komut işlemi ve 2 panel arayüz düzenlemesi bulunmaktadır.
+- Blender içi test sonuçları kullanıcı tarafından doğrulandıktan sonra bu rapor güncellenecektir.
 - Önceki sürümlerin testleri bu rapora tekrar eklenmemiştir.
 
 ---
