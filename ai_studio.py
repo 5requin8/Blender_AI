@@ -2131,6 +2131,39 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                             chosen = []
                         for vert in chosen:
                             vert.select_set(True)
+                # LOOP CUT için özel otomatik kenar belirleme:
+                # Yatay kesim döngüsü oluşturmak için Z yönüne en yakın,
+                # iki quad yüze bağlı manifold kenarı referans al.
+                if action == "loop_cut":
+                    for vert in bm.verts:
+                        vert.select_set(False)
+                    for edge in bm.edges:
+                        edge.select_set(False)
+                    for face in bm.faces:
+                        face.select_set(False)
+                    bm.verts.ensure_lookup_table()
+                    bm.edges.ensure_lookup_table()
+                    bm.faces.ensure_lookup_table()
+                    bm.edges.index_update()
+                    loop_candidates = []
+                    for edge in bm.edges:
+                        if len(edge.link_faces) != 2:
+                            continue
+                        if not all(len(face.verts) == 4 for face in edge.link_faces):
+                            continue
+                        direction = edge.verts[1].co - edge.verts[0].co
+                        edge_length = direction.length
+                        if edge_length <= 1e-8:
+                            continue
+                        vertical_alignment = abs(direction.normalized().z)
+                        if vertical_alignment >= 0.70:
+                            loop_candidates.append((vertical_alignment, edge_length, edge))
+                    if not loop_candidates:
+                        raise ValueError("Yatay Loop Cut için iki quad yüze bağlı, Z yönünde uzanan uygun kenar otomatik bulunamadı. İşlem güvenlik için durduruldu.")
+                    loop_candidates.sort(key=lambda item: (-item[0], item[1], item[2].index))
+                    loop_candidates[0][2].select_set(True)
+                    selection_mode = "EDGE"
+                    selection_region = "SELECTED"
                 if selection_mode == "VERT":
                     bpy.ops.mesh.select_mode(type='VERT')
                 elif selection_mode == "EDGE":
