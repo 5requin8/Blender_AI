@@ -1244,7 +1244,7 @@ Desteklenen action değerleri:
 - count: sahnedeki nesne sayılarını raporlama
 - list: sahnedeki nesne adlarını listeleme
 - join: birden fazla Mesh nesnesini birleştirme
-- separate: Mesh nesnesini gevşek parçalara göre ayırma
+- separate: Mesh nesnesini gevşek parçalara veya seçili geometriye göre ayırma
 - shade_smooth: yumuşak gölgelendirme
 - apply_transform: seçilen dönüşümleri uygulama
 - reset_transform: dönüşümleri sıfırlama
@@ -1258,7 +1258,7 @@ Desteklenen action değerleri:
 create için object_type şu değerlerden biri olmalı: CUBE, SPHERE, CYLINDER, CONE, TORUS, TRIANGLE, MONKEY.
 Nesne gerektiren action'larda target_object mümkünse nesne adı olmalı. Kullanıcı 'seçili nesne' diyorsa target_object değerini null bırak ve target='ACTIVE_OBJECT' kullan.
 location, dimensions, rotation ve offset alanlarında sayısal değerler sayı olmalı; belirtilmeyen değerler null olmalı.
-rotate için rotation değerleri derece cinsindendir. duplicate_move için offset kopyanın mevcut konumuna eklenecek farktır. join için target_objects listesine birleştirilecek en az iki Mesh nesnesinin tam adını yaz. separate için separate_mode değerini LOOSE olarak ayarla. mirror için axis alanını X, Y veya Z yap. set_origin için origin_type alanını uygun değerle doldur. create_collection için collection_name kullan.
+rotate için rotation değerleri derece cinsindendir. duplicate_move için offset kopyanın mevcut konumuna eklenecek farktır. join için target_objects listesine birleştirilecek en az iki Mesh nesnesinin tam adını yaz. separate için kullanıcı seçili geometriyi ayırmak istiyorsa separate_mode değerini SELECTED, bağlantısız parçaları ayırmak istiyorsa LOOSE olarak ayarla. mirror için axis alanını X, Y veya Z yap. set_origin için origin_type alanını uygun değerle doldur. create_collection için collection_name kullan.
 
 Çıktı TAM OLARAK şu JSON alanlarını içermeli:
 {
@@ -1621,7 +1621,7 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
             elif action == "separate":
                 obj = resolve_target()
                 mode = str(data.get("separate_mode") or "LOOSE").upper()
-                if mode != "LOOSE": raise ValueError("Bu sürümde Separate için LOOSE modu desteklenir.")
+                if mode not in {"LOOSE", "SELECTED"}: raise ValueError("Separate modu LOOSE veya SELECTED olmalı.")
                 bpy.ops.object.select_all(action="DESELECT")
                 obj.select_set(True)
                 context.view_layer.objects.active = obj
