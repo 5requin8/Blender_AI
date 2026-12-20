@@ -33,7 +33,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | 12 | **Delete Material** | Belirtilen malzemeyi veri tabanından ve bağlı yuvalardan kaldırma | Başarılı |
 | 13 | **Copy Material to Selected Objects** | Hedef nesnenin aktif malzemesini diğer seçili Mesh nesnelerine ekleme | Başarılı |
 | 14 | **Set Subsurface Weight** | Yüzey altı saçılma ağırlığını 0–1 aralığında ayarlama | Başarılı |
-| 15 | **Set Subsurface Radius** | Yüzey altı saçılma RGB yarıçapını ayarlama | Bekliyor |
+| 15 | **Set Subsurface Radius** | Yüzey altı saçılma RGB yarıçapını ayarlama | Başarılı |
 | 16 | **Set Transmission Weight** | Işık geçirgenliğini 0–1 aralığında ayarlama | Bekliyor |
 | 17 | **Set Coat Weight** | Üst kaplama ağırlığını 0–1 aralığında ayarlama | Bekliyor |
 | 18 | **Set Coat Roughness** | Üst kaplama pürüzlülüğünü 0–1 aralığında ayarlama | Bekliyor |
