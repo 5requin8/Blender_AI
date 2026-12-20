@@ -2,10 +2,10 @@ bl_info = {
     "name": "3D AI STUDIO",
     "author": "Yusuf KALDIR",
     "maintainer": "Yusuf KALDIR",
-    "version": (1, 26, 0),
+    "version": (1, 27, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > 3D AI",
-    "description": "1.26.0 Update / Güncelleme:\n• Added an in-addon Gemini API connection test / Eklenti içine Gemini API bağlantı testi eklendi",
+    "description": "1.27.0 Update / Güncelleme:\n• Added Gemini model listing and selection / Gemini model listeleme ve seçme eklendi",
     "category": "3D View",
 }
 
@@ -97,7 +97,7 @@ def add_ai_metadata(obj, object_type, prompt):
     obj["ai_type"] = object_type
     obj["ai_prompt"] = prompt
     obj["ai_engine"] = "3D AI STUDIO"
-    obj["ai_version"] = "1.26.0"
+    obj["ai_version"] = "1.27.0"
     obj["ai_author"] = "Yusuf KALDIR"
     obj["ai_created"] = datetime.now().isoformat()
 
@@ -635,7 +635,7 @@ def _rebuild_active_geometry(context, geometry_type):
 
         if obj.get("ai_generated", False):
             obj["ai_type"] = geometry_type
-            obj["ai_version"] = "1.26.0"
+            obj["ai_version"] = "1.27.0"
             obj["ai_author"] = "Yusuf KALDIR"
 
         if obj.get("ai_generated", False):
@@ -997,8 +997,7 @@ class AIStudioCreatePrimitive(bpy.types.Operator):
         return {'FINISHED'}
 
 
-# ==================================================
-# 13. SELECTED MESH EDITOR
+# ==================================================# 13. SELECTED MESH EDITOR
 # ==================================================
 
 class AIStudioRebuildSelectedPrimitive(bpy.types.Operator):
@@ -1065,6 +1064,69 @@ class AIStudioRebuildSelectedPrimitive(bpy.types.Operator):
 # ==================================================
 
 GEMINI_DEFAULT_MODEL = "gemini-3.5-flash-lite"
+GEMINI_AVAILABLE_MODELS = [(GEMINI_DEFAULT_MODEL, GEMINI_DEFAULT_MODEL, "Default Gemini model")]
+
+
+def gemini_model_items(self, context):
+    """Return the model list populated by the Refresh Gemini Models operator."""
+    return GEMINI_AVAILABLE_MODELS
+
+
+class AIStudioRefreshGeminiModels(bpy.types.Operator):
+    bl_idname = "ai_studio.refresh_gemini_models"
+    bl_label = "Refresh Gemini Models"
+    bl_description = "Retrieve Gemini models available to this API key"
+
+    def execute(self, context):
+        global GEMINI_AVAILABLE_MODELS
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            self.report({'ERROR'}, "GEMINI_API_KEY environment variable was not found. Set it in Windows and restart Blender.")
+            return {'CANCELLED'}
+
+        if not ensure_gemini_sdk_path():
+            self.report({'ERROR'}, "Python user-site package folder is unavailable.")
+            return {'CANCELLED'}
+
+        try:
+            from google import genai
+            client = genai.Client(api_key=api_key)
+            discovered = []
+            for model in client.models.list():
+                raw_name = getattr(model, "name", "") or ""
+                model_name = raw_name.removeprefix("models/")
+                if not model_name.startswith("gemini-"):
+                    continue
+
+                actions = getattr(model, "supported_actions", None)
+                if actions is None:
+                    actions = getattr(model, "supported_generation_methods", None)
+                if actions and not any("generateContent" in str(action) for action in actions):
+                    continue
+
+                if model_name not in discovered:
+                    discovered.append(model_name)
+
+            discovered.sort()
+            if GEMINI_DEFAULT_MODEL in discovered:
+                discovered.remove(GEMINI_DEFAULT_MODEL)
+                discovered.insert(0, GEMINI_DEFAULT_MODEL)
+            if not discovered:
+                self.report({'WARNING'}, "No Gemini models supporting text generation were returned by the API.")
+                return {'CANCELLED'}
+
+            GEMINI_AVAILABLE_MODELS = [
+                (name, name, "Available through the configured Gemini API key")
+                for name in discovered
+            ]
+            self.report({'INFO'}, "Gemini models refreshed: " + str(len(discovered)))
+            print("3D AI STUDIO: Gemini models refreshed: " + ", ".join(discovered))
+            return {'FINISHED'}
+
+        except Exception as error:
+            message = str(error).replace(api_key, "[REDACTED]")
+            self.report({'ERROR'}, "Gemini model listing failed: " + message[:220])
+            return {'CANCELLED'}
 
 
 class AIStudioTestGeminiConnection(bpy.types.Operator):
@@ -1094,7 +1156,7 @@ class AIStudioTestGeminiConnection(bpy.types.Operator):
         try:
             client = genai.Client(api_key=api_key)
             response = client.models.generate_content(
-                model=GEMINI_DEFAULT_MODEL,
+                model=context.preferences.addons[__package__ or __name__].preferences.gemini_model,
                 contents="Yanıt olarak yalnızca GEMINI API CONNECTION SUCCESS yaz."
             )
             response_text = getattr(response, "text", None)
@@ -1102,8 +1164,9 @@ class AIStudioTestGeminiConnection(bpy.types.Operator):
                 self.report({'ERROR'}, "Gemini responded, but the response was empty.")
                 return {'CANCELLED'}
 
-            self.report({'INFO'}, "Gemini API connection successful | Model: " + GEMINI_DEFAULT_MODEL)
-            print("3D AI STUDIO: GEMINI API CONNECTION SUCCESS | Model: " + GEMINI_DEFAULT_MODEL)
+            selected_model = context.preferences.addons[__package__ or __name__].preferences.gemini_model
+            self.report({'INFO'}, "Gemini API connection successful | Model: " + selected_model)
+            print("3D AI STUDIO: GEMINI API CONNECTION SUCCESS | Model: " + selected_model)
             return {'FINISHED'}
 
         except Exception as error:
@@ -1220,11 +1283,19 @@ class AIStudioInstallUpdate(bpy.types.Operator):
 class AIStudioAddonPreferences(bpy.types.AddonPreferences):
     bl_idname = __package__ or __name__
 
+    gemini_model: bpy.props.EnumProperty(
+        name="Gemini Model",
+        description="Select a Gemini model available to your API key",
+        items=gemini_model_items,
+    )
+
     def draw(self, context):
         layout = self.layout
         layout.label(text="3D AI STUDIO | Gemini API", icon='WORLD')
-        layout.label(text="Model: " + GEMINI_DEFAULT_MODEL)
-        layout.operator("ai_studio.test_gemini_connection", icon='URL')
+        layout.prop(self, "gemini_model", text="Model")
+        row = layout.row(align=True)
+        row.operator("ai_studio.refresh_gemini_models", text="Refresh Models", icon='FILE_REFRESH')
+        row.operator("ai_studio.test_gemini_connection", text="Test Connection", icon='URL')
         layout.separator()
         layout.label(text="3D AI STUDIO | GitHub Update Manager", icon='URL')
         layout.label(text="Repository: github.com/" + GITHUB_REPOSITORY)
@@ -1439,17 +1510,17 @@ class AIStudioPanel(bpy.types.Panel):
         history_box.prop(
             settings,
             "show_version_history",
-            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.26.0",
+            text="LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ | 1.27.0",
             icon='TRIA_DOWN' if settings.show_version_history else 'TRIA_RIGHT',
             emboss=False
         )
         if settings.show_version_history:
             history_col = history_box.column(align=True)
             history_col.label(text="TÜRKÇE")
-            history_col.label(text="• Eklenti içine Gemini API bağlantı testi eklendi.")
+            history_col.label(text="• Gemini model listeleme ve seçme eklendi.")
             history_col.separator()
             history_col.label(text="ENGLISH")
-            history_col.label(text="• Added an in-addon Gemini API connection test.")
+            history_col.label(text="• Added Gemini model listing and selection.")
 
         credits = layout.box()
         credits.label(text="DEVELOPER INFORMATION", icon='INFO')
@@ -1457,7 +1528,7 @@ class AIStudioPanel(bpy.types.Panel):
         credits.label(text="3D AI STUDIO Development")
 
         layout.separator()
-        layout.label(text="3D AI STUDIO | Version 1.26.0")
+        layout.label(text="3D AI STUDIO | Version 1.27.0")
 
 
 # ==================================================
@@ -1466,6 +1537,7 @@ class AIStudioPanel(bpy.types.Panel):
 
 classes = (
     AIStudioAddonPreferences,
+    AIStudioRefreshGeminiModels,
     AIStudioTestGeminiConnection,
     AIStudioCheckForUpdates,
     AIStudioInstallUpdate,
@@ -1489,7 +1561,7 @@ def register():
         bpy.app.handlers.depsgraph_update_post.append(_active_mesh_selection_watcher)
     global _LAST_ACTIVE_OBJECT_POINTER
     _LAST_ACTIVE_OBJECT_POINTER = None
-    print("3D AI STUDIO VERSION 1.26.0 READY!")
+    print("3D AI STUDIO VERSION 1.27.0 READY!")
 
 
 # ==================================================
