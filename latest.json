@@ -1,18 +1,16 @@
 {
-  "version": "1.33.0",
+  "version": "1.34.0",
   "download_url": "https://raw.githubusercontent.com/5requin8/Blender_AI/main/ai_studio.py",
   "release_notes": {
     "tr": [
-      "Yeni node tabanlı malzeme oluşturma, nesneye atama, yuva kaldırma ve yeniden adlandırma komutları eklendi.",
-      "Principled BSDF ana renk, metalik, pürüzlülük, emisyon, yüzey altı saçılma, geçirgenlik ve kaplama ayarları eklendi.",
-      "Malzeme listeleme, çoğaltma, silme ve seçili nesnelere kopyalama komutları eklendi.",
-      "Malzeme IOR ve viewport görüntüleme rengi ayarlama komutları eklendi."
+      "Panelden LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ açılır alanı kaldırıldı.",
+      "Son güncelleme saatinin yanındaki TRT ibaresi kaldırıldı.",
+      "COMMAND INPUT alanının dikey yüksekliği iki satır daha geniş olacak şekilde artırıldı."
     ],
     "en": [
-      "Added commands to create node-based materials, assign them to objects, remove slots and rename materials.",
-      "Added Principled BSDF base color, metallic, roughness, emission, subsurface, transmission and coat controls.",
-      "Added commands to list, duplicate, delete and copy materials to selected objects.",
-      "Added material IOR and viewport display color controls."
+      "Removed the LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ collapsible panel section.",
+      "Removed the TRT suffix beside the last-update time.",
+      "Increased the COMMAND INPUT field height by approximately two lines."
     ]
   }
 }
