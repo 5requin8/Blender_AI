@@ -5,7 +5,7 @@ bl_info = {
     "version": (1, 34, 0),
     "blender": (5, 3, 0),
     "location": "View3D > Sidebar > 3D AI",
-    "description": "1.33.0 Update / Güncelleme:\n• Added twenty AI material creation, assignment, editing and management operations / Yirmi AI malzeme oluşturma, atama, düzenleme ve yönetim işlemi eklendi",
+    "description": "1.34.0 Update / Güncelleme: AI mesh modeling, UV editing and five additional modifier types / AI mesh modelleme, UV düzenleme ve beş yeni modifier türü",
     "category": "3D View",
 }
 
