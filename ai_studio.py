@@ -1626,10 +1626,10 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                 obj.select_set(True)
                 context.view_layer.objects.active = obj
                 bpy.ops.object.mode_set(mode="EDIT")
-                try: bpy.ops.mesh.separate(type="LOOSE")
+                try: bpy.ops.mesh.separate(type=mode)
                 finally:
                     if obj.mode != "OBJECT": bpy.ops.object.mode_set(mode="OBJECT")
-                result = obj.name + " gevşek parçalara göre ayrıldı."
+                result = obj.name + (" seçili geometriye göre ayrıldı." if mode == "SELECTED" else " bağlantısız parçalara göre ayrıldı.")
 
             elif action == "shade_smooth":
                 obj = resolve_target()
