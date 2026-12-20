@@ -48,20 +48,62 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 - Önceki sürümlerin testleri bu rapora tekrar eklenmemiştir.
 
 
-## 1.34.0 – Arayüz Düzenleme Testleri
+## 1.34.0 – Büyük Güncelleme Test Planı
 
 - **Blender:** 5.3
-- **Sürüm kapsamı:** Panel arayüzü ve komut giriş alanı
-- **Test yöntemi:** Blender eklenti panelinde görsel kontrol
-- **Rapor durumu:** 0/3 test başarılı olarak doğrulandı; testler bekliyor.
+- **Kapsam:** 40 yeni AI modelleme/UV/modifier işlemi ve 3 arayüz düzenlemesi
+- **Test yöntemi:** Gemini ile yorumlama, Execute AI Interpretation ve Blender arayüzünde görsel kontrol
+- **Rapor durumu:** 0/43 test kullanıcı tarafından başarılı olarak doğrulandı. Tüm testler bekliyor.
 
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
-| 1 | Son sürüm bilgisi alanını kaldırma | LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ açılır alanının panelde bulunmadığını doğrulama | Bekliyor |
-| 2 | Saat bilgisinden TRT ibaresini kaldırma | Son güncelleme saatinin yanında TRT yazmadığını doğrulama | Bekliyor |
-| 3 | Komut giriş alanını genişletme | COMMAND INPUT alanının önceki hâline göre yaklaşık iki satır daha yüksek olduğunu doğrulama | Bekliyor |
+| 1 | **Extrude Mesh** | Seçili Mesh geometrisini Z yönünde uzatma | Bekliyor |
+| 2 | **Inset Faces** | Seçili yüzlere inset uygulama | Bekliyor |
+| 3 | **Bevel Geometry** | Seçili kenarlara segmentli geometrik bevel uygulama | Bekliyor |
+| 4 | **Subdivide Mesh** | Seçili geometriyi belirtilen kesim sayısıyla bölme | Bekliyor |
+| 5 | **Loop Cut** | Seçili kenar halkasına loop cut ekleme | Bekliyor |
+| 6 | **Knife Cut** | Belirtilen düzlemle mesh kesme | Bekliyor |
+| 7 | **Bisect Mesh** | Kesme düzlemiyle mesh bisect işlemi | Bekliyor |
+| 8 | **Merge by Distance** | Belirtilen mesafe eşiğinde vertex birleştirme | Bekliyor |
+| 9 | **Merge at Center** | Seçili vertexleri merkezde birleştirme | Bekliyor |
+| 10 | **Dissolve Vertices** | Seçili vertexleri dissolve etme | Bekliyor |
+| 11 | **Dissolve Edges** | Seçili kenarları dissolve etme | Bekliyor |
+| 12 | **Dissolve Faces** | Seçili yüzleri dissolve etme | Bekliyor |
+| 13 | **Fill Holes** | Açık mesh sınırlarını kapatma | Bekliyor |
+| 14 | **Grid Fill** | Seçili sınır alanını grid ile doldurma | Bekliyor |
+| 15 | **Bridge Edge Loops** | İki edge loop arasında yüzey oluşturma | Bekliyor |
+| 16 | **Poke Faces** | Yüz merkezlerine vertex ekleme | Bekliyor |
+| 17 | **Triangulate Faces** | Seçili yüzleri üçgenlere ayırma | Bekliyor |
+| 18 | **Recalculate Normals** | Normalleri dışa doğru yeniden hesaplama | Bekliyor |
+| 19 | **Flip Normals** | Seçili yüz normallerini ters çevirme | Bekliyor |
+| 20 | **Smooth Vertices** | Seçili vertexleri yumuşatma | Bekliyor |
+| 21 | **Smart UV Project** | Smart UV Project ile UV adaları oluşturma | Bekliyor |
+| 22 | **Cube Projection** | Cube Projection ile UV eşleme | Bekliyor |
+| 23 | **Cylinder Projection** | Cylinder Projection ile UV eşleme | Bekliyor |
+| 24 | **Sphere Projection** | Sphere Projection ile UV eşleme | Bekliyor |
+| 25 | **Unwrap UV** | Angle Based Unwrap uygulama | Bekliyor |
+| 26 | **Pack UV Islands** | UV adalarını paketleme | Bekliyor |
+| 27 | **Average Islands Scale** | UV adalarının ölçeklerini eşitleme | Bekliyor |
+| 28 | **Minimize UV Stretch** | UV gerilimini azaltma | Bekliyor |
+| 29 | **Mark Seams** | Seçili kenarları seam olarak işaretleme | Bekliyor |
+| 30 | **Clear Seams** | Seçili kenarların seam işaretini kaldırma | Bekliyor |
+| 31 | **Mark Sharp Edges** | Seçili kenarları sharp olarak işaretleme | Bekliyor |
+| 32 | **Clear Sharp Edges** | Seçili kenarların sharp işaretini kaldırma | Bekliyor |
+| 33 | **Set Edge Crease** | Seçili kenarların crease değerini ayarlama | Bekliyor |
+| 34 | **Set Vertex Crease** | Seçili vertexlerin crease değerini ayarlama | Bekliyor |
+| 35 | **Set Bevel Weight** | Seçili kenarların bevel weight değerini ayarlama | Bekliyor |
+| 36 | **Edge Split Modifier** | EDGE_SPLIT modifier ekleme | Bekliyor |
+| 37 | **Weld Modifier** | WELD modifier ekleme | Bekliyor |
+| 38 | **Weighted Normal Modifier** | WEIGHTED_NORMAL modifier ekleme | Bekliyor |
+| 39 | **Corrective Smooth Modifier** | CORRECTIVE_SMOOTH modifier ekleme | Bekliyor |
+| 40 | **Laplacian Smooth Modifier** | LAPLACIANSMOOTH modifier ekleme | Bekliyor |
+| 41 | **Son sürüm bilgisi alanını kaldırma** | LATEST VERSION UPDATE / SON SÜRÜM BİLGİSİ alanının panelde bulunmadığını doğrulama | Bekliyor |
+| 42 | **Saat bilgisinden TRT ibaresini kaldırma** | Son güncelleme saatinin yanında TRT yazmadığını doğrulama | Bekliyor |
+| 43 | **Komut giriş alanını genişletme** | COMMAND INPUT alanının yaklaşık iki satır daha yüksek olduğunu doğrulama | Bekliyor |
 
 ## 1.34.0 test özeti
 
-- Üç arayüz düzenlemesi eklendi.
-- Test sonuçları kullanıcı doğrulaması geldikçe güncellenecektir.
+- 40 yeni AI işlem kapsamı ve üç arayüz düzenlemesi geliştirme dalına eklendi.
+- Hiçbir test sonucu önceden başarılı olarak işaretlenmedi.
+- Yalnızca kullanıcı tarafından Blender 5.3 üzerinde doğrulanan testler **Başarılı** olarak güncellenecektir.
+- Güncelleme, 43 testin tamamı doğrulanmadan kararlı sürüme yayınlanmayacaktır.
