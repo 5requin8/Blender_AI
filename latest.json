@@ -1,22 +1,22 @@
 {
-  "version": "1.31.0",
+  "version": "1.32.0",
   "download_url": "https://raw.githubusercontent.com/5requin8/Blender_AI/main/ai_studio.py",
   "release_notes": {
     "tr": [
-      "Gemini komut motoruna nesneleri birleştirme ve ayırma işlemleri eklendi.",
-      "Seçili nesneye Shade Smooth uygulama özelliği eklendi.",
-      "Nesne dönüşümlerini uygulama ve sıfırlama işlemleri eklendi.",
-      "Nesne origin noktasını ayarlama ve X/Y/Z eksenlerinde aynalama işlemleri eklendi.",
-      "Nesne boyutlarını belirleme işlemi eklendi.",
-      "Nesneyi aktif koleksiyona taşıma ve yeni koleksiyon oluşturma işlemleri eklendi."
+      "Nesneler arasında parent ilişkisi kurma ve parent bağlantısını kaldırma işlemleri eklendi.",
+      "Nesneye modifier ekleme, uygulama ve kaldırma işlemleri eklendi.",
+      "Desteklenen modifier özelliklerini değiştirme işlemi eklendi.",
+      "Nesnenin viewport ve render görünürlüğünü ayrı ayrı ayarlama işlemleri eklendi.",
+      "Koleksiyon adını değiştirme ve boş koleksiyonu silme işlemleri eklendi.",
+      "Ana paneldeki üst başlık kaldırıldı; Developer Information alanı yalnızca Developer: Yusuf KALDIR bilgisini gösterir."
     ],
     "en": [
-      "Added join and separate operations for objects to the Gemini command engine.",
-      "Added Shade Smooth for the selected object.",
-      "Added apply and reset transform operations.",
-      "Added origin adjustment and X/Y/Z object mirroring operations.",
-      "Added the ability to set object dimensions.",
-      "Added move-to-active-collection and create-collection operations."
+      "Added parent assignment and parent clearing between objects.",
+      "Added modifier add, apply and remove operations.",
+      "Added editing of supported modifier properties.",
+      "Added separate viewport and render visibility controls.",
+      "Added collection rename and empty-collection deletion operations.",
+      "Removed the main panel's top header; Developer Information now shows only Developer: Yusuf KALDIR."
     ]
   }
 }
