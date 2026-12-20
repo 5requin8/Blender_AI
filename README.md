@@ -8,7 +8,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 - **İşletim sistemi:** Windows 11
 - **Yapay zekâ:** Google Gemini
 - **Test yöntemi:** Interpret with Gemini ve Execute AI Interpretation.
-- **Rapor durumu:** 3/20 test kullanıcı tarafından başarılı olarak doğrulandı; kalan 17 test bekliyor.
+- **Rapor durumu:** 4/20 test kullanıcı tarafından başarılı olarak doğrulandı; kalan 16 test bekliyor.
 
 ### A. Malzeme oluşturma ve atama işlemleri
 
@@ -17,7 +17,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | 1 | **Create Material** | Yeni isimle node tabanlı malzeme oluşturma | Başarılı |
 | 2 | **Assign Material** | Belirtilen malzemeyi hedef Mesh nesnesine atama | Başarılı |
 | 3 | **Remove Material Slot** | Belirtilen veya son malzeme yuvasını kaldırma | Başarılı |
-| 4 | **Rename Material** | Var olan malzemenin adını değiştirme | Bekliyor |
+| 4 | **Rename Material** | Var olan malzemenin adını değiştirme | Başarılı |
 | 5 | **Set Base Color** | Principled BSDF ana rengini RGBA değerleriyle değiştirme | Bekliyor |
 | 6 | **Set Metallic** | Metalik değerini 0–1 aralığında ayarlama | Bekliyor |
 | 7 | **Set Roughness** | Pürüzlülük değerini 0–1 aralığında ayarlama | Bekliyor |
@@ -43,6 +43,6 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 ## Test özeti
 
 - 1.33.0 sürümüne 20 yeni AI malzeme işlemi eklendi.
-- 3 test kullanıcı tarafından Blender 5.3 üzerinde başarılı olarak doğrulandı; kalan 17 test bekliyor.
+- 4 test kullanıcı tarafından Blender 5.3 üzerinde başarılı olarak doğrulandı; kalan 16 test bekliyor.
 - Test sonuçları geldikçe yalnızca doğrulanan sonuçlar güncellenecektir.
 - Önceki sürümlerin testleri bu rapora tekrar eklenmemiştir.
