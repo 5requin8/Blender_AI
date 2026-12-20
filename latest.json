@@ -1,12 +1,12 @@
 {
-  "version": "1.26.0",
+  "version": "1.27.0",
   "download_url": "https://raw.githubusercontent.com/5requin8/Blender_AI/main/ai_studio.py",
   "release_notes": {
     "tr": [
-      "Eklenti içine Gemini API bağlantı testi eklendi."
+      "Gemini API üzerinden erişilebilir modelleri listeleme ve model seçme özelliği eklendi."
     ],
     "en": [
-      "Added an in-addon Gemini API connection test."
+      "Added model listing and model selection using the Gemini API."
     ]
   }
 }
