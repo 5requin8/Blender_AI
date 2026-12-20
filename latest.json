@@ -1,18 +1,22 @@
 {
-  "version": "1.30.0",
+  "version": "1.31.0",
   "download_url": "https://raw.githubusercontent.com/5requin8/Blender_AI/main/ai_studio.py",
   "release_notes": {
     "tr": [
-      "Gemini komut motoruna nesne silme, kopyalama, kopyayı taşıma, döndürme, gizleme/gösterme, görünüme odaklanma, nesne bilgisi, nesne sayımı ve nesne listeleme işlemleri eklendi.",
-      "Execute AI Interpretation düğmesi Interpret with Gemini düğmesinin yanına taşındı.",
-      "Modeling Engine bölümü açılır-kapanır hâle getirildi ve varsayılan olarak kapatıldı.",
-      "Sürüm bilgisinin yanına son güncelleme tarih ve saati eklendi."
+      "Gemini komut motoruna nesneleri birleştirme ve ayırma işlemleri eklendi.",
+      "Seçili nesneye Shade Smooth uygulama özelliği eklendi.",
+      "Nesne dönüşümlerini uygulama ve sıfırlama işlemleri eklendi.",
+      "Nesne origin noktasını ayarlama ve X/Y/Z eksenlerinde aynalama işlemleri eklendi.",
+      "Nesne boyutlarını belirleme işlemi eklendi.",
+      "Nesneyi aktif koleksiyona taşıma ve yeni koleksiyon oluşturma işlemleri eklendi."
     ],
     "en": [
-      "Added object deletion, duplication, duplicate-and-move, rotation, hide/show, viewport focus, object information, object counting, and object listing to the Gemini command engine.",
-      "Moved the Execute AI Interpretation button beside Interpret with Gemini.",
-      "Made the Modeling Engine section collapsible and closed by default.",
-      "Added the latest update date and time beside the version information."
+      "Added join and separate operations for objects to the Gemini command engine.",
+      "Added Shade Smooth for the selected object.",
+      "Added apply and reset transform operations.",
+      "Added origin adjustment and X/Y/Z object mirroring operations.",
+      "Added the ability to set object dimensions.",
+      "Added move-to-active-collection and create-collection operations."
     ]
   }
 }
