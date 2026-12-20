@@ -8,7 +8,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 - **İşletim sistemi:** Windows 11
 - **Yapay zekâ:** Google Gemini
 - **Test yöntemi:** Interpret with Gemini ve Execute AI Interpretation.
-- **Rapor durumu:** Blender içi kullanıcı testleri devam ediyor; 7/10 AI komut testi başarılı.
+- **Rapor durumu:** Blender içi kullanıcı testleri devam ediyor; 8/10 AI komut testi başarılı.
 
 ### A. Nesne hiyerarşisi ve modifier işlemleri
 
@@ -26,7 +26,7 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 | No. | Test başlığı | Uygulama / kontrol | Sonuç |
 |---:|---|---|---|
 | 7 | **Set Viewport Visibility** | Nesnenin viewport görünürlüğünü true/false ile değiştirme | Başarılı |
-| 8 | **Set Render Visibility** | Nesnenin render görünürlüğünü true/false ile değiştirme | Test bekliyor |
+| 8 | **Set Render Visibility** | Nesnenin render görünürlüğünü true/false ile değiştirme | Başarılı |
 | 9 | **Rename Collection** | Var olan koleksiyonun adını değiştirme | Test bekliyor |
 | 10 | **Delete Collection** | Yalnızca boş koleksiyonu silme; dolu koleksiyonun korunmasını doğrulama | Test bekliyor |
 
@@ -40,8 +40,8 @@ Blender 5.3 için geliştirilen, Google Gemini destekli doğal dil komut eklenti
 ## Test özeti
 
 - 1.32.0 sürümünde 10 yeni AI komut işlemi ve 2 panel arayüz düzenlemesi bulunmaktadır.
-- 7/10 AI komut testi kullanıcı tarafından başarılı olarak doğrulandı: Set Parent, Clear Parent, Add Modifier, Apply Modifier, Remove Modifier, Set Modifier Property ve Set Viewport Visibility.
-- 3 AI komut testi ve 2 panel arayüz kontrolü henüz bekliyor.
+- 8/10 AI komut testi kullanıcı tarafından başarılı olarak doğrulandı: Set Parent, Clear Parent, Add Modifier, Apply Modifier, Remove Modifier, Set Modifier Property, Set Viewport Visibility ve Set Render Visibility.
+- 2 AI komut testi ve 2 panel arayüz kontrolü henüz bekliyor.
 - Önceki sürümlerin testleri bu rapora tekrar eklenmemiştir.
 
 ---
