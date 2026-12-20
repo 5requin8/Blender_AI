@@ -812,14 +812,14 @@ class AIStudioProperties(bpy.types.PropertyGroup):
 
     show_help: bpy.props.BoolProperty(
         name="Show Help Guide",
-        default=True
+        default=False
     )
 
     # Collapsible editor sections. Both start closed to keep the panel compact.
     show_model_settings: bpy.props.BoolProperty(
         name="Model Settings",
         description="Expand or collapse the settings used when creating new objects",
-        default=True
+        default=False
     )
     show_general_settings: bpy.props.BoolProperty(name="General", default=True)
     show_sphere_settings: bpy.props.BoolProperty(name="Sphere Settings", default=False)
@@ -830,7 +830,7 @@ class AIStudioProperties(bpy.types.PropertyGroup):
     show_selected_mesh_editor: bpy.props.BoolProperty(
         name="Selected Mesh Editor",
         description="Expand or collapse the live editor for the active Mesh object",
-        default=True
+        default=False
     )
     show_version_history: bpy.props.BoolProperty(
         name="Version History",
@@ -1385,8 +1385,21 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                 if not isinstance(target_name, str) or not target_name.strip():
                     raise ValueError("Hedef nesne adı belirtilmemiş.")
                 obj = bpy.data.objects.get(target_name.strip())
+            elif target == "NONE" and allow_hidden_fallback:
+                obj = None
             else:
                 raise ValueError("Bu işlem için hedef nesne ACTIVE_OBJECT veya NAMED_OBJECT olmalı.")
+            if obj is None and allow_hidden_fallback:
+                hidden_meshes = [
+                    item for item in context.scene.objects
+                    if item.type == 'MESH' and item.hide_get()
+                ]
+                if len(hidden_meshes) == 1:
+                    obj = hidden_meshes[0]
+                elif len(hidden_meshes) > 1:
+                    raise ValueError(
+                        "Birden fazla gizli Mesh nesnesi var. Lütfen gösterilecek nesnenin adını belirtin."
+                    )
             if obj is None:
                 raise ValueError("Hedef nesne bulunamadı.")
             if obj.type != 'MESH':
@@ -1724,6 +1737,15 @@ class AIStudioPanel(bpy.types.Panel):
         header.label(text="3D AI STUDIO", icon='MODIFIER')
         header.label(text="Modeling Engine: Ready", icon='CHECKMARK')
 
+        # Gemini yorumunu panelde göstermeden yürütme düğmesini üstte tut.
+        if settings.interpretation:
+            execute_box = layout.box()
+            execute_box.operator(
+                "ai_studio.execute_interpretation",
+                text="Execute AI Interpretation",
+                icon='PLAY'
+            )
+
         box = layout.box()
         box.label(text="MODELING ENGINE", icon='MESH_CUBE')
 
@@ -1833,7 +1855,6 @@ class AIStudioPanel(bpy.types.Panel):
             row.prop(settings, "edit_rotation_x", text="X")
             row.prop(settings, "edit_rotation_y", text="Y")
             row.prop(settings, "edit_rotation_z", text="Z")
-            edit_box.label(text="Live Update: ON", icon='CHECKMARK')
 
             edit_box.separator()
             edit_box.label(text="SELECTED OBJECT GEOMETRY", icon='MOD_BUILD')
@@ -1868,7 +1889,9 @@ class AIStudioPanel(bpy.types.Panel):
 
         box = layout.box()
         box.label(text="COMMAND INPUT", icon='CONSOLE')
-        box.prop(settings, "command", text="")
+        command_row = box.row()
+        command_row.scale_y = 1.5
+        command_row.prop(settings, "command", text="")
         row = box.row(align=True)
         row.operator(
             "ai_studio.interpret_command",
@@ -1880,17 +1903,6 @@ class AIStudioPanel(bpy.types.Panel):
             text="Execute Command",
             icon='PLAY'
         )
-
-        if settings.interpretation:
-            interpretation_box = box.box()
-            interpretation_box.label(text="GEMINI INTERPRETATION", icon='WORLD')
-            for line in settings.interpretation.split("\n"):
-                interpretation_box.label(text=line[:240])
-            interpretation_box.operator(
-                "ai_studio.execute_interpretation",
-                text="Execute AI Interpretation",
-                icon='PLAY'
-            )
 
         history_box = layout.box()
         history_box.prop(
