@@ -1278,7 +1278,7 @@ Desteklenen action değerleri:
 - set_ior: kırılma indisini ayarlama
 - set_viewport_display_color: viewport malzeme rengini ayarlama
 Mesh modelleme komutlarında cuts, segments, amount, thickness ve depth parametrelerini ilgili işleme göre kullan. knife_cut ve bisect_mesh için plane_co ve plane_no üçer sayısal değer içermelidir. UV işlemlerinde uv_margin kullanılır. Seam ve Sharp işlemleri seçili kenarlara uygulanır; Edge Crease, Vertex Crease ve Bevel Weight için weight 0-1 aralığında olmalıdır. Modifier türleri arasında EDGE_SPLIT, WELD, WEIGHTED_NORMAL, CORRECTIVE_SMOOTH ve LAPLACIANSMOOTH desteklenir.
-Yeni mesh action'ları: extrude_mesh, inset_faces, bevel_geometry, subdivide_mesh, loop_cut, knife_cut, bisect_mesh, merge_by_distance, merge_at_center, dissolve_vertices, dissolve_edges, dissolve_faces, fill_holes, grid_fill, bridge_edge_loops, poke_faces, triangulate_faces, recalculate_normals, flip_normals ve smooth_vertices ilgili Edit Mode modelleme işlemlerini uygular. UV action'ları smart_uv_project, cube_projection, cylinder_projection, sphere_projection, unwrap_uv, pack_uv_islands, average_islands_scale ve minimize_uv_stretch işlemleridir. Veri action'ları mark_seams, clear_seams, mark_sharp_edges, clear_sharp_edges, set_edge_crease, set_vertex_crease ve set_bevel_weight işlemleridir. Seçim gerektiren işlemlerde kullanıcı tarafından seçilmiş geometriyi kullan.\nMalzeme işlemlerinde material_name alanını kullan. Yeni malzeme oluşturma için material_name yeni ad, duplicate_material için material_name kaynak ve new_name kopya adı, rename_material için material_name mevcut ad ve new_name yeni ad olmalıdır. assign_material için material_name belirtilmelidir. Malzeme rengi ve viewport rengi material_color alanında [R,G,B,A] biçiminde 0-1 aralığında dört sayı olmalıdır. metallic, roughness, emission_strength, subsurface_weight, transmission_weight, coat_weight, coat_roughness ve ior alanları sayısal olmalıdır. remove_material_slot için material_slot_index belirtilirse sıfır tabanlı yuvayı kaldırır, null ise son yuvayı kaldırır. set_* malzeme ayarlarında material_name belirtilmezse hedef nesnenin aktif malzemesi kullanılır. delete_material yalnızca belirtilen malzemeyi datablock'tan kaldırır. copy_material_to_selected_objects hedef nesnenin ilk malzemesini seçili Mesh nesnelerine ekler.
+ÖNEMLİ MESH KOMUTU KURALLARI: Kullanıcı desteklenen bir modelleme işlemi istiyorsa action alanına kesinlikle unknown yazma; uygun desteklenen action değerini seç. Örneğin 'uzat', 'dışarı çıkar', 'extrude' = extrude_mesh; 'içe doğru yüzey oluştur' = inset_faces; 'kenarları yuvarla' = bevel_geometry; 'böl/alt bölümlere ayır' = subdivide_mesh. Mesh komutlarında kullanıcıdan Vertex/Edge/Face seçmesini isteme. selection_mode alanında işlem için gereken türü belirle: VERT, EDGE, FACE veya ALL. selection_region alanında hedef bölgeyi belirt: TOP, BOTTOM, LEFT, RIGHT, FRONT, BACK, BOUNDARY veya ALL. 'üst yüzey' ifadesi FACE ve TOP olmalıdır. 'seçili' ifadesi varsa mevcut seçimi korumak için selection_region SELECTED kullan. Tüm nesneye uygulanan işlemlerde ALL kullan. Kullanıcı Object Mode'da olsa bile uygulama Edit Mode'a otomatik geçecektir. Yeni mesh action'ları: extrude_mesh, inset_faces, bevel_geometry, subdivide_mesh, loop_cut, knife_cut, bisect_mesh, merge_by_distance, merge_at_center, dissolve_vertices, dissolve_edges, dissolve_faces, fill_holes, grid_fill, bridge_edge_loops, poke_faces, triangulate_faces, recalculate_normals, flip_normals ve smooth_vertices ilgili Edit Mode modelleme işlemlerini uygular. UV action'ları smart_uv_project, cube_projection, cylinder_projection, sphere_projection, unwrap_uv, pack_uv_islands, average_islands_scale ve minimize_uv_stretch işlemleridir. Veri action'ları mark_seams, clear_seams, mark_sharp_edges, clear_sharp_edges, set_edge_crease, set_vertex_crease ve set_bevel_weight işlemleridir. Seçim gerektiren işlemlerde kullanıcı tarafından seçilmiş geometriyi kullan.\nMalzeme işlemlerinde material_name alanını kullan. Yeni malzeme oluşturma için material_name yeni ad, duplicate_material için material_name kaynak ve new_name kopya adı, rename_material için material_name mevcut ad ve new_name yeni ad olmalıdır. assign_material için material_name belirtilmelidir. Malzeme rengi ve viewport rengi material_color alanında [R,G,B,A] biçiminde 0-1 aralığında dört sayı olmalıdır. metallic, roughness, emission_strength, subsurface_weight, transmission_weight, coat_weight, coat_roughness ve ior alanları sayısal olmalıdır. remove_material_slot için material_slot_index belirtilirse sıfır tabanlı yuvayı kaldırır, null ise son yuvayı kaldırır. set_* malzeme ayarlarında material_name belirtilmezse hedef nesnenin aktif malzemesi kullanılır. delete_material yalnızca belirtilen malzemeyi datablock'tan kaldırır. copy_material_to_selected_objects hedef nesnenin ilk malzemesini seçili Mesh nesnelerine ekler.
 set_parent için parent_object alanına üst nesnenin tam adını yaz. clear_parent için hedef nesne yeterlidir.
 add_modifier için modifier_type alanını desteklenen türlerden seç: BEVEL, SUBSURF, SOLIDIFY, ARRAY, MIRROR, BOOLEAN, DECIMATE, REMESH, WIREFRAME.
 apply_modifier ve remove_modifier için modifier_name belirtilebilir; belirtilmezse son modifier kullanılır.
@@ -1312,7 +1312,7 @@ rotate için rotation değerleri derece cinsindendir. duplicate_move için offse
   "modifier_name": "Modifier adı veya null",
   "modifier_property": "Modifier ayar özelliği veya null",
   "modifier_value": "Sayı, metin veya boolean değer veya null",
-  "cuts": 1, "segments": 1, "amount": 0.1, "thickness": 0.1, "depth": 0.0,
+  "selection_mode": "VERT|EDGE|FACE|ALL", "selection_region": "TOP|BOTTOM|LEFT|RIGHT|FRONT|BACK|BOUNDARY|ALL|SELECTED",\n  "cuts": 1, "segments": 1, "amount": 0.1, "thickness": 0.1, "depth": 0.0,
   "plane_co": [0.0, 0.0, 0.0], "plane_no": [0.0, 0.0, 1.0], "fill": false,
   "clear_inner": false, "clear_outer": false, "use_verts": false, "uv_margin": 0.02, "weight": 0.0,
   "material_name": "Malzeme adı veya null",
@@ -1374,6 +1374,25 @@ Kullanıcı komutu:
             allowed_actions = {"create", "select", "move", "resize", "rename", "delete", "duplicate", "duplicate_move", "rotate", "hide", "unhide", "focus", "info", "count", "list", "join", "separate", "shade_smooth", "apply_transform", "reset_transform", "set_origin", "mirror", "set_dimensions", "move_to_collection", "create_collection", "set_parent", "clear_parent", "add_modifier", "apply_modifier", "remove_modifier", "set_modifier_property", "set_viewport_visibility", "set_render_visibility", "rename_collection", "delete_collection", "create_material", "assign_material", "remove_material_slot", "rename_material", "set_base_color", "set_metallic", "set_roughness", "set_emission_color", "set_emission_strength", "list_materials", "duplicate_material", "delete_material", "copy_material_to_selected_objects", "set_subsurface_weight", "set_subsurface_radius", "set_transmission_weight", "set_coat_weight", "set_coat_roughness", "set_ior", "set_viewport_display_color", "extrude_mesh", "inset_faces", "bevel_geometry", "subdivide_mesh", "loop_cut", "knife_cut", "bisect_mesh", "merge_by_distance", "merge_at_center", "dissolve_vertices", "dissolve_edges", "dissolve_faces", "fill_holes", "grid_fill", "bridge_edge_loops", "poke_faces", "triangulate_faces", "recalculate_normals", "flip_normals", "smooth_vertices", "smart_uv_project", "cube_projection", "cylinder_projection", "sphere_projection", "unwrap_uv", "pack_uv_islands", "average_islands_scale", "minimize_uv_stretch", "mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_vertex_crease", "set_bevel_weight", "unknown"}
             if data["action"] not in allowed_actions:
                 raise ValueError("Geçersiz action değeri: " + str(data["action"]))
+            # Gemini bazen desteklenen mesh fiillerini unknown olarak döndürebilir.
+            # Kullanıcı komutundaki açık anahtar sözcüklerle güvenli eşleme yap.
+            if data["action"] == "unknown":
+                command_lower = command.casefold()
+                fallback_map = (
+                    (("extrude_mesh", ("extrude", "uzat", "dışarı çıkar", "disari cikar")), "extrude_mesh"),
+                    (("inset_faces", ("inset", "içe al", "ice al", "içeri doğru yüzey")), "inset_faces"),
+                    (("bevel_geometry", ("bevel", "pah", "yuvarla", "köşeleri yumuşat")), "bevel_geometry"),
+                    (("subdivide_mesh", ("subdivide", "böl", "bol", "alt bölümlere")), "subdivide_mesh"),
+                    (("loop_cut", ("loop cut", "döngü kes", "dongu kes")), "loop_cut"),
+                    (("bisect_mesh", ("bisect", "kesit al", "düzlemle kes", "duzlemle kes")), "bisect_mesh"),
+                    (("merge_by_distance", ("merge by distance", "mesafeye göre birleştir", "mesafeye gore birlestir")), "merge_by_distance"),
+                    (("recalculate_normals", ("normalleri yeniden hesapla", "recalculate normals")), "recalculate_normals"),
+                    (("flip_normals", ("normalleri ters çevir", "normalleri ters cevir", "flip normals")), "flip_normals"),
+                )
+                for _needles, _mapped_action in fallback_map:
+                    if any(needle in command_lower for needle in _needles[1]):
+                        data["action"] = _mapped_action
+                        break
             if not isinstance(data["confidence"], (int, float)):
                 raise ValueError("confidence sayısal olmalı.")
             if not isinstance(data["explanation_tr"], str):
@@ -2045,8 +2064,86 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                 bpy.ops.object.mode_set(mode='EDIT')
                 import bmesh
                 bm = bmesh.from_edit_mesh(obj.data)
-                if not any(v.select for v in bm.verts) and not any(e.select for e in bm.edges) and not any(face.select for face in bm.faces):
-                    bpy.ops.mesh.select_all(action='SELECT')
+                # AI otomatik geometri türünü ve hedef bölgeyi belirler.
+                # Önce önceki seçimleri temizle; yalnızca açıkça SELECTED istendiyse koru.
+                selection_mode = str(data.get("selection_mode", "")).upper()
+                selection_region = str(data.get("selection_region", "ALL")).upper()
+                face_actions = {"extrude_mesh", "inset_faces", "poke_faces", "dissolve_faces", "grid_fill", "triangulate_faces"}
+                edge_actions = {"loop_cut", "bridge_edge_loops", "mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_bevel_weight"}
+                vertex_actions = {"smooth_vertices", "set_vertex_crease"}
+                if not selection_mode:
+                    selection_mode = "FACE" if action in face_actions else ("EDGE" if action in edge_actions else ("VERT" if action in vertex_actions else "ALL"))
+                if selection_mode not in {"VERT", "EDGE", "FACE", "ALL"}:
+                    raise ValueError("AI selection_mode değeri geçersiz.")
+                if selection_region not in {"TOP", "BOTTOM", "LEFT", "RIGHT", "FRONT", "BACK", "BOUNDARY", "ALL", "SELECTED"}:
+                    selection_region = "ALL"
+                if selection_region != "SELECTED":
+                    for vert in bm.verts:
+                        vert.select_set(False)
+                    for edge in bm.edges:
+                        edge.select_set(False)
+                    for face in bm.faces:
+                        face.select_set(False)
+                    if selection_region == "ALL":
+                        if selection_mode == "VERT":
+                            for vert in bm.verts: vert.select_set(True)
+                        elif selection_mode == "EDGE":
+                            for edge in bm.edges: edge.select_set(True)
+                        elif selection_mode == "FACE":
+                            for face in bm.faces: face.select_set(True)
+                        else:
+                            for face in bm.faces: face.select_set(True)
+                    elif selection_mode == "FACE":
+                        candidates = list(bm.faces)
+                        if candidates:
+                            if selection_region == "BOUNDARY":
+                                chosen = [face for face in candidates if any(edge.is_boundary for edge in face.edges)]
+                            else:
+                                axis_index = 2 if selection_region in {"TOP", "BOTTOM"} else (0 if selection_region in {"LEFT", "RIGHT"} else 1)
+                                sign = 1.0 if selection_region in {"TOP", "RIGHT", "BACK"} else -1.0
+                                extreme = max(sign * face.calc_center_median()[axis_index] for face in candidates)
+                                chosen = [face for face in candidates if abs(sign * face.calc_center_median()[axis_index] - extreme) < 1e-5 and sign * face.normal[axis_index] > 0.5]
+                            for face in chosen:
+                                face.select_set(True)
+                    elif selection_mode == "EDGE":
+                        candidates = list(bm.edges)
+                        if selection_region == "BOUNDARY":
+                            chosen = [edge for edge in candidates if edge.is_boundary]
+                        elif candidates:
+                            axis_index = 2 if selection_region in {"TOP", "BOTTOM"} else (0 if selection_region in {"LEFT", "RIGHT"} else 1)
+                            sign = 1.0 if selection_region in {"TOP", "RIGHT", "BACK"} else -1.0
+                            extreme = max(sign * edge.calc_center_median()[axis_index] for edge in candidates)
+                            chosen = [edge for edge in candidates if abs(sign * edge.calc_center_median()[axis_index] - extreme) < 1e-5]
+                        else:
+                            chosen = []
+                        for edge in chosen:
+                            edge.select_set(True)
+                    elif selection_mode == "VERT":
+                        candidates = list(bm.verts)
+                        if selection_region == "BOUNDARY":
+                            chosen = [vert for vert in candidates if any(edge.is_boundary for edge in vert.link_edges)]
+                        elif candidates:
+                            axis_index = 2 if selection_region in {"TOP", "BOTTOM"} else (0 if selection_region in {"LEFT", "RIGHT"} else 1)
+                            sign = 1.0 if selection_region in {"TOP", "RIGHT", "BACK"} else -1.0
+                            extreme = max(sign * vert.co[axis_index] for vert in candidates)
+                            chosen = [vert for vert in candidates if abs(sign * vert.co[axis_index] - extreme) < 1e-5]
+                        else:
+                            chosen = []
+                        for vert in chosen:
+                            vert.select_set(True)
+                if selection_mode == "VERT":
+                    bpy.ops.mesh.select_mode(type='VERT')
+                elif selection_mode == "EDGE":
+                    bpy.ops.mesh.select_mode(type='EDGE')
+                elif selection_mode == "FACE":
+                    bpy.ops.mesh.select_mode(type='FACE')
+                else:
+                    bpy.ops.mesh.select_mode(type='FACE')
+                bmesh.update_edit_mesh(obj.data)
+                bm = bmesh.from_edit_mesh(obj.data)
+                selected_count = sum(1 for seq in (bm.verts, bm.edges, bm.faces) for element in seq if element.select)
+                if selected_count == 0 and action not in {"recalculate_normals", "flip_normals", "subdivide_mesh", "merge_by_distance", "triangulate_faces"}:
+                    raise ValueError("AI hedef geometriyi otomatik seçemedi; işlem güvenlik için durduruldu.")
                 cuts = data.get("cuts", 1)
                 segments = data.get("segments", 1)
                 amount = data.get("amount", 0.1)
