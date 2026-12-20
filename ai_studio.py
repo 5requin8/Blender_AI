@@ -1363,11 +1363,24 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                     raise ValueError(key + "." + axis + " sayısal veya null olmalı.")
             return result
 
-        def resolve_target():
+        def resolve_target(allow_hidden_fallback=False):
             target = str(data.get("target", "NONE")).upper()
             target_name = data.get("target_object")
             if target == "ACTIVE_OBJECT":
                 obj = context.view_layer.objects.active
+                # Gizlenmiş nesne aktif nesne olmaktan çıkmışsa,
+                # yalnızca tek bir gizli Mesh varsa güvenli biçimde onu hedefle.
+                if obj is None and allow_hidden_fallback:
+                    hidden_meshes = [
+                        item for item in context.scene.objects
+                        if item.type == 'MESH' and item.hide_get()
+                    ]
+                    if len(hidden_meshes) == 1:
+                        obj = hidden_meshes[0]
+                    elif len(hidden_meshes) > 1:
+                        raise ValueError(
+                            "Birden fazla gizli Mesh nesnesi var. Lütfen gösterilecek nesnenin adını belirtin."
+                        )
             elif target == "NAMED_OBJECT":
                 if not isinstance(target_name, str) or not target_name.strip():
                     raise ValueError("Hedef nesne adı belirtilmemiş.")
@@ -1496,7 +1509,7 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                 result = obj.name + " görünümde gizlendi."
 
             elif action == "unhide":
-                obj = resolve_target()
+                obj = resolve_target(allow_hidden_fallback=True)
                 obj.hide_set(False)
                 result = obj.name + " görünür hâle getirildi."
 
