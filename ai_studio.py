@@ -2034,6 +2034,140 @@ class AIStudioExecuteInterpretation(bpy.types.Operator):
                     copied += 1
                 result = source_material.name + " malzemesi " + str(copied) + " seçili Mesh nesnesine kopyalandı."
 
+
+            elif action in {"extrude_mesh", "inset_faces", "bevel_geometry", "subdivide_mesh", "loop_cut", "knife_cut", "bisect_mesh", "merge_by_distance", "merge_at_center", "dissolve_vertices", "dissolve_edges", "dissolve_faces", "fill_holes", "grid_fill", "bridge_edge_loops", "poke_faces", "triangulate_faces", "recalculate_normals", "flip_normals", "smooth_vertices", "smart_uv_project", "cube_projection", "cylinder_projection", "sphere_projection", "unwrap_uv", "pack_uv_islands", "average_islands_scale", "minimize_uv_stretch", "mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_vertex_crease", "set_bevel_weight"}:
+                obj = resolve_target()
+                if obj.mode != 'OBJECT':
+                    bpy.ops.object.mode_set(mode='OBJECT')
+                bpy.ops.object.select_all(action='DESELECT')
+                obj.select_set(True)
+                context.view_layer.objects.active = obj
+                bpy.ops.object.mode_set(mode='EDIT')
+                import bmesh
+                bm = bmesh.from_edit_mesh(obj.data)
+                if not any(v.select for v in bm.verts) and not any(e.select for e in bm.edges) and not any(face.select for face in bm.faces):
+                    bpy.ops.mesh.select_all(action='SELECT')
+                cuts = data.get("cuts", 1)
+                segments = data.get("segments", 1)
+                amount = data.get("amount", 0.1)
+                thickness = data.get("thickness", amount)
+                for key, value, minimum, maximum in (("cuts", cuts, 1, 100), ("segments", segments, 1, 64)):
+                    if not isinstance(value, int) or value < minimum or value > maximum:
+                        raise ValueError(key + " geçerli tam sayı aralığında olmalıdır.")
+                for key, value in (("amount", amount), ("thickness", thickness)):
+                    if not isinstance(value, (int, float)) or not math.isfinite(float(value)) or value < 0:
+                        raise ValueError(key + " sıfır veya pozitif sayı olmalıdır.")
+                plane_co = data.get("plane_co", [0.0, 0.0, 0.0])
+                plane_no = data.get("plane_no", [0.0, 0.0, 1.0])
+                if not isinstance(plane_co, (list, tuple)) or len(plane_co) != 3 or not all(isinstance(v, (int, float)) and math.isfinite(float(v)) for v in plane_co):
+                    raise ValueError("plane_co üç sayısal koordinat içermelidir.")
+                if not isinstance(plane_no, (list, tuple)) or len(plane_no) != 3 or not all(isinstance(v, (int, float)) and math.isfinite(float(v)) for v in plane_no):
+                    raise ValueError("plane_no üç sayısal değer içermelidir.")
+                plane_co = tuple(float(v) for v in plane_co)
+                plane_no = tuple(float(v) for v in plane_no)
+                if sum(v*v for v in plane_no) < 1e-12:
+                    raise ValueError("plane_no sıfır vektör olamaz.")
+                if action == "extrude_mesh":
+                    bpy.ops.mesh.extrude_region_move(TRANSFORM_OT_translate={"value": (0.0, 0.0, float(amount))})
+                elif action == "inset_faces":
+                    bpy.ops.mesh.inset(thickness=float(thickness), depth=float(data.get("depth", 0.0)))
+                elif action == "bevel_geometry":
+                    bpy.ops.mesh.bevel(offset=float(amount), segments=segments, affect='EDGES')
+                elif action == "subdivide_mesh":
+                    bpy.ops.mesh.subdivide(number_cuts=cuts)
+                elif action == "loop_cut":
+                    bm = bmesh.from_edit_mesh(obj.data)
+                    edge = next((e for e in bm.edges if e.select), None)
+                    if edge is None:
+                        edge = next(iter(bm.edges), None)
+                    if edge is None:
+                        raise ValueError("Loop Cut için kenar bulunamadı.")
+                    bpy.ops.mesh.loopcut_slide(MESH_OT_loopcut={"number_cuts": cuts, "edge_index": edge.index, "object_index": 0}, TRANSFORM_OT_edge_slide={"value": 0.0})
+                elif action in {"knife_cut", "bisect_mesh"}:
+                    bpy.ops.mesh.bisect(plane_co=plane_co, plane_no=plane_no, use_fill=bool(data.get("fill", False)), clear_inner=bool(data.get("clear_inner", False)), clear_outer=bool(data.get("clear_outer", False)))
+                elif action == "merge_by_distance":
+                    bpy.ops.mesh.remove_doubles(threshold=float(amount))
+                elif action == "merge_at_center":
+                    bpy.ops.mesh.merge(type='CENTER')
+                elif action == "dissolve_vertices":
+                    bpy.ops.mesh.dissolve_verts()
+                elif action == "dissolve_edges":
+                    bpy.ops.mesh.dissolve_edges(use_verts=bool(data.get("use_verts", False)))
+                elif action == "dissolve_faces":
+                    bpy.ops.mesh.dissolve_faces()
+                elif action == "fill_holes":
+                    bpy.ops.mesh.select_all(action='DESELECT')
+                    bm = bmesh.from_edit_mesh(obj.data)
+                    for edge in bm.edges:
+                        if edge.is_boundary:
+                            edge.select_set(True)
+                    bmesh.update_edit_mesh(obj.data)
+                    bpy.ops.mesh.fill_holes(sides=0)
+                elif action == "grid_fill":
+                    bpy.ops.mesh.fill_grid(span=cuts, offset=0)
+                elif action == "bridge_edge_loops":
+                    bpy.ops.mesh.bridge_edge_loops()
+                elif action == "poke_faces":
+                    bpy.ops.mesh.poke(offset=float(amount), use_relative_offset=True)
+                elif action == "triangulate_faces":
+                    bpy.ops.mesh.quads_convert_to_tris(quad_method='BEAUTY', ngon_method='BEAUTY')
+                elif action == "recalculate_normals":
+                    bpy.ops.mesh.normals_make_consistent(inside=False)
+                elif action == "flip_normals":
+                    bpy.ops.mesh.flip_normals()
+                elif action == "smooth_vertices":
+                    bpy.ops.mesh.vertices_smooth(factor=min(1.0, float(amount)), repeat=cuts)
+                elif action == "smart_uv_project":
+                    bpy.ops.uv.smart_project(island_margin=float(data.get("uv_margin", 0.02)))
+                elif action == "cube_projection":
+                    bpy.ops.uv.cube_project()
+                elif action == "cylinder_projection":
+                    bpy.ops.uv.cylinder_project()
+                elif action == "sphere_projection":
+                    bpy.ops.uv.sphere_project()
+                elif action == "unwrap_uv":
+                    bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=float(data.get("uv_margin", 0.001)))
+                elif action == "pack_uv_islands":
+                    bpy.ops.uv.pack_islands(margin=float(data.get("uv_margin", 0.001)))
+                elif action == "average_islands_scale":
+                    bpy.ops.uv.average_islands_scale()
+                elif action == "minimize_uv_stretch":
+                    bpy.ops.uv.minimize_stretch(iterations=20)
+                elif action in {"mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_vertex_crease", "set_bevel_weight"}:
+                    bm = bmesh.from_edit_mesh(obj.data)
+                    weight = data.get("weight", 0.0)
+                    if not isinstance(weight, (int, float)) or not math.isfinite(float(weight)) or not 0.0 <= float(weight) <= 1.0:
+                        raise ValueError("weight 0 ile 1 arasında olmalıdır.")
+                    if action in {"mark_seams", "clear_seams", "mark_sharp_edges", "clear_sharp_edges", "set_edge_crease", "set_bevel_weight"}:
+                        selected = [e for e in bm.edges if e.select]
+                        if not selected:
+                            raise ValueError("İşlem için en az bir kenar seçmelisiniz.")
+                        if action in {"mark_seams", "clear_seams"}:
+                            for edge in selected:
+                                edge.seam = (action == "mark_seams")
+                        elif action in {"mark_sharp_edges", "clear_sharp_edges"}:
+                            for edge in selected:
+                                edge.smooth = (action == "clear_sharp_edges")
+                        else:
+                            layer_name = "crease_edge" if action == "set_edge_crease" else "bevel_weight_edge"
+                            layer = bm.edges.layers.float.get(layer_name)
+                            if layer is None:
+                                layer = bm.edges.layers.float.new(layer_name)
+                            for edge in selected:
+                                edge[layer] = float(weight)
+                    else:
+                        selected = [v for v in bm.verts if v.select]
+                        if not selected:
+                            raise ValueError("Vertex Crease için en az bir vertex seçmelisiniz.")
+                        layer = bm.verts.layers.float.get("crease_vert")
+                        if layer is None:
+                            layer = bm.verts.layers.float.new("crease_vert")
+                        for vert in selected:
+                            vert[layer] = float(weight)
+                    bmesh.update_edit_mesh(obj.data)
+                bpy.ops.object.mode_set(mode='OBJECT')
+                result = obj.name + " nesnesinde " + action.replace("_", " ") + " işlemi uygulandı."
+
             else:
                 raise ValueError("Desteklenmeyen veya belirsiz AI komutu: " + action)
 
