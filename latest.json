@@ -1,12 +1,12 @@
 {
-  "version": "1.27.0",
+  "version": "1.29.0",
   "download_url": "https://raw.githubusercontent.com/5requin8/Blender_AI/main/ai_studio.py",
   "release_notes": {
     "tr": [
-      "Gemini API üzerinden erişilebilir modelleri listeleme ve model seçme özelliği eklendi."
+      "Gemini tarafından yorumlanan desteklenen komutları Blender sahnesinde çalıştırma özelliği eklendi."
     ],
     "en": [
-      "Added model listing and model selection using the Gemini API."
+      "Added execution of supported Gemini-interpreted commands in the Blender scene."
     ]
   }
 }
